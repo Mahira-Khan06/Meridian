@@ -1,10 +1,13 @@
-import React from "react";
-import "./Background.css";
+import React, { useEffect } from "react";
 
 const Background = ({ theme = "galaxy" }) => {
+  // Dynamically import CSS file for current theme
+  useEffect(() => {
+    import(`./${theme}.css`);
+  }, [theme]);
+
   return (
     <div className={`background ${theme}`}>
-      {/* Stars / particles / elements for each theme */}
       {theme === "galaxy" && (
         <>
           <div className="stars"></div>
@@ -12,6 +15,7 @@ const Background = ({ theme = "galaxy" }) => {
           <div className="shootingStars"></div>
         </>
       )}
+
       {theme === "underwater" && (
         <>
           <div className="bubbles"></div>
@@ -19,6 +23,7 @@ const Background = ({ theme = "galaxy" }) => {
           <div className="seaweed"></div>
         </>
       )}
+
       {theme === "forest" && (
         <>
           <div className="fireflies"></div>
@@ -26,6 +31,7 @@ const Background = ({ theme = "galaxy" }) => {
           <div className="fog"></div>
         </>
       )}
+
       {theme === "desert" && (
         <>
           <div className="dunes"></div>
