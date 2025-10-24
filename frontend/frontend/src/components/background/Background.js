@@ -1,9 +1,11 @@
 import React, { useEffect } from "react";
 
 const Background = ({ theme = "galaxy" }) => {
-  // Dynamically import CSS file for current theme
   useEffect(() => {
-    import(`./${theme}.css`);
+    // Dynamically import CSS for the selected theme
+    import(`./${theme}.css`)
+      .then(() => console.log(`${theme} theme loaded`))
+      .catch(() => console.error(`Failed to load ${theme} theme`));
   }, [theme]);
 
   return (
@@ -15,7 +17,6 @@ const Background = ({ theme = "galaxy" }) => {
           <div className="shootingStars"></div>
         </>
       )}
-
       {theme === "underwater" && (
         <>
           <div className="bubbles"></div>
@@ -23,7 +24,6 @@ const Background = ({ theme = "galaxy" }) => {
           <div className="seaweed"></div>
         </>
       )}
-
       {theme === "forest" && (
         <>
           <div className="fireflies"></div>
@@ -31,7 +31,6 @@ const Background = ({ theme = "galaxy" }) => {
           <div className="fog"></div>
         </>
       )}
-
       {theme === "desert" && (
         <>
           <div className="dunes"></div>
