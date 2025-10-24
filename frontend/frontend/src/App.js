@@ -6,7 +6,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import GalaxyBackground from "./components/background/GalaxyBackground";
 import UnderwaterBackground from "./components/background/UnderwaterBackground";
-import ForestBackground from "./components/background/ForestBackground";
+import ForestBackground from "./components/background/forest";
 import DesertBackground from "./components/background/DesertBackground";
 import "./components/background/background.css";
 
