@@ -1,0 +1,225 @@
+/*galaxy*/
+
+.background.galaxy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 20% 20%, #ffb6c1, transparent 60%),
+              radial-gradient(circle at 80% 80%, #7fffd4, transparent 60%),
+              radial-gradient(circle at 50% 50%, #1e90ff, transparent 70%);
+  background-blend-mode: screen;
+  overflow: hidden;
+}
+
+/* Stars layers */
+.stars, .stars2 {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-repeat: repeat;
+  background-size: contain;
+}
+
+.stars {
+  background-image: radial-gradient(white 1px, transparent 1px);
+  animation: moveStars 50s linear infinite;
+}
+
+.stars2 {
+  background-image: radial-gradient(white 1px, transparent 1px);
+  animation: moveStars 100s linear infinite;
+}
+
+@keyframes moveStars {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-1000px); }
+}
+
+/* Shooting stars */
+.shootingStars::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 80px;
+  background: linear-gradient(white, transparent);
+  top: 50%;
+  left: 20%;
+  animation: shoot 5s infinite linear;
+}
+
+@keyframes shoot {
+  0% { transform: translate(-500px, -200px) rotate(45deg); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translate(500px, 200px) rotate(45deg); opacity: 0; }
+}
+
+
+/*Underwater*/
+
+.background.underwater {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to bottom, #2e8bc0, #145374);
+  overflow: hidden;
+}
+
+/* Bubbles */
+.bubbles {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,255,255,0.8) 2px, transparent 2px);
+  background-size: 20px 20px;
+  animation: bubbleRise 10s linear infinite;
+}
+
+@keyframes bubbleRise {
+  0% { transform: translateY(100%); }
+  100% { transform: translateY(-100%); }
+}
+
+/* Seaweed swaying */
+.seaweed {
+  position: absolute;
+  bottom: 0;
+  width: 10px;
+  height: 100px;
+  background: #0a7f3c;
+  animation: sway 3s ease-in-out infinite alternate;
+  left: 30%;
+}
+
+@keyframes sway {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(5deg); }
+}
+
+/*forest*/
+
+.background.forest {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, #0b3d0b, #1f5d1f);
+  overflow: hidden;
+}
+
+/* Fireflies */
+.fireflies {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: yellow;
+  animation: blink 2s infinite alternate;
+  top: 50%;
+  left: 50%;
+}
+
+@keyframes blink {
+  0% { opacity: 0; transform: translate(0,0); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translate(50px, -50px); }
+}
+
+/* Leaves sway */
+.leaves {
+  position: absolute;
+  width: 10px;
+  height: 40px;
+  background: #3d9b35;
+  bottom: 0;
+  left: 20%;
+  animation: sway 3s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(5deg); }
+}
+
+/* Fog */
+.fog {
+  position: absolute;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(rgba(255,255,255,0.05), transparent);
+  top: -50%;
+  left: -50%;
+  animation: drift 30s linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate(0,0); }
+  100% { transform: translate(100px, 50px); }
+}
+
+
+
+/*dessert*/
+
+.background.desert {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(to top, #edc9af, #f4e3c1);
+  overflow: hidden;
+}
+
+/* Sand particles */
+.sandParticles {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #f5deb3;
+  animation: drift 10s linear infinite;
+}
+
+@keyframes drift {
+  0% { transform: translate(0, 100%); }
+  100% { transform: translate(0, -100%); }
+}
+
+/* Dunes: can use layered divs or gradients */
+.dunes {
+  position: absolute;
+  bottom: 0;
+  width: 200%;
+  height: 50%;
+  background: radial-gradient(ellipse at bottom, #d2b48c, transparent);
+  animation: moveDunes 20s linear infinite;
+}
+
+@keyframes moveDunes {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Heat waves */
+.heatWaves {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255,255,255,0.02),
+    rgba(255,255,255,0.02) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  animation: wave 3s infinite linear;
+}
+
+@keyframes wave {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 20px; }
+}

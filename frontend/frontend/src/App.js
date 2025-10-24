@@ -1,105 +1,69 @@
-import React, { useState, useEffect } from "react";
-import { BASE_URL } from "./config";
-import "./App.css";
+import React, { useState } from "react";
+import { BrowserRouter as Router, Routes, Route, Link } from "react-router";
+import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import GalaxyBackground from "./components/background/GalaxyBackground";
+import UnderwaterBackground from "./components/background/UnderwaterBackground";
+import ForestBackground from "./components/background/ForestBackground";
+import DesertBackground from "./components/background/DesertBackground";
+import "./components/background/background.css";
 
 function App() {
-  const [users, setUsers] = useState([]);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [theme, setTheme] = useState("galaxy");
 
-  // Fetch users once on mount
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const res = await fetch(`${BASE_URL}/api/users`);
-        if (!res.ok) throw new Error("Failed to fetch users");
-        const data = await res.json();
-        setUsers(data);
-      } catch (err) {
-        console.error(err);
-        setError("Error fetching users");
-      }
-    };
-
-    fetchUsers();
-  }, []); // empty dependency array = runs only once
-
-  // Handle form submission
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!name || !email) return;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const res = await fetch(`${BASE_URL}/api/users`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email }),
-      });
-
-      const result = await res.json();
-
-      if (!res.ok) {
-        throw new Error(result.error || "Unknown error");
-      }
-
-      setUsers([...users, result]); // append new user
-      setName("");
-      setEmail("");
-    } catch (err) {
-      console.error(err);
-      setError(err.message); // show the exact error
-    } finally {
-      setLoading(false);
+  const renderBackground = () => {
+    switch (theme) {
+      case "underwater":
+        return <UnderwaterBackground />;
+      case "forest":
+        return <ForestBackground />;
+      case "desert":
+        return <DesertBackground />;
+      default:
+        return <GalaxyBackground />;
     }
   };
 
   return (
-    <div style={{ textAlign: "center", marginTop: "50px", fontFamily: "sans-serif" }}>
-      <h1>Nebula Users</h1>
+    <Router>
+      <div className="app-container">
+        {renderBackground()}
 
-      <form onSubmit={handleSubmit} style={{ marginBottom: "20px" }}>
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          style={{ marginRight: "10px", padding: "5px" }}
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{ marginRight: "10px", padding: "5px" }}
-        />
-        <button type="submit" disabled={loading} style={{ padding: "5px 10px" }}>
-          {loading ? "Adding..." : "Add User"}
-        </button>
-      </form>
+        <nav className="navbar">
+          <h2 className="logo">🌌 Nebula</h2>
+          <div className="nav-links">
+            <Link to="/">Home</Link>
+            <Link to="/dashboard">Dashboard</Link>
+            <Link to="/login">Login</Link>
+            <Link to="/signup">Signup</Link>
+          </div>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+          <select
+            className="theme-selector"
+            value={theme}
+            onChange={(e) => setTheme(e.target.value)}
+          >
+            <option value="galaxy">Galaxy</option>
+            <option value="underwater">Underwater</option>
+            <option value="forest">Forest</option>
+            <option value="desert">Desert</option>
+          </select>
+        </nav>
 
-      <h2>Users:</h2>
-      {users.length === 0 ? (
-        <p>No users yet</p>
-      ) : (
-        <ul style={{ listStyle: "none", padding: 0 }}>
-          {users.map((user) => (
-            <li key={user._id} style={{ marginBottom: "5px" }}>
-              {user.name} - {user.email}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+        <main>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+          </Routes>
+        </main>
+      </div>
+    </Router>
   );
 }
 
 export default App;
+
