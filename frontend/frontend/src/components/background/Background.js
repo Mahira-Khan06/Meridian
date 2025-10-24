@@ -1,45 +1,20 @@
-import React, { useEffect } from "react";
+import React from "react";
+import Galaxy from "./Galaxy";
+import Forest from "./forest";
+import Underwater from "./Underwater";
+import Desert from "./Desert";
 
-const Background = ({ theme = "galaxy" }) => {
-  useEffect(() => {
-    // Dynamically import CSS for the selected theme
-    import(`./${theme}.css`)
-      .then(() => console.log(`${theme} theme loaded`))
-      .catch(() => console.error(`Failed to load ${theme} theme`));
-  }, [theme]);
-
-  return (
-    <div className={`background ${theme}`}>
-      {theme === "galaxy" && (
-        <>
-          <div className="stars"></div>
-          <div className="stars2"></div>
-          <div className="shootingStars"></div>
-        </>
-      )}
-      {theme === "underwater" && (
-        <>
-          <div className="bubbles"></div>
-          <div className="fish"></div>
-          <div className="seaweed"></div>
-        </>
-      )}
-      {theme === "forest" && (
-        <>
-          <div className="fireflies"></div>
-          <div className="leaves"></div>
-          <div className="fog"></div>
-        </>
-      )}
-      {theme === "desert" && (
-        <>
-          <div className="dunes"></div>
-          <div className="sandParticles"></div>
-          <div className="heatWaves"></div>
-        </>
-      )}
-    </div>
-  );
+const Background = ({ theme }) => {
+  switch (theme) {
+    case "forest":
+      return <Forest />;
+    case "underwater":
+      return <Underwater />;
+    case "desert":
+      return <Desert />;
+    default:
+      return <Galaxy />; // default: galaxy
+  }
 };
 
 export default Background;
