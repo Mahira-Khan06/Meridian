@@ -10,8 +10,10 @@ const Navbar = ({ onThemeChange }) => {
   const toggleThemeMenu = () => setThemeMenu(!themeMenu);
 
   const handleThemeSelect = (theme) => {
-    if (onThemeChange) onThemeChange(theme);
-    setThemeMenu(false);
+    if (typeof onThemeChange === "function") {
+      onThemeChange(theme); // change background/theme globally
+    }
+    setThemeMenu(false); // close dropdown
   };
 
   return (

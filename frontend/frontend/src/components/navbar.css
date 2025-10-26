@@ -1,3 +1,4 @@
+/* --- GLOBAL NAVBAR --- */
 .navbar {
   width: 100%;
   height: 60px; /* thinner */
@@ -11,11 +12,11 @@
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 10;
+  z-index: 9999; /* ensure above everything */
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.logo {
+.navbar-left .logo {
   font-size: 1.8rem;
   font-weight: 700;
   color: #a8cfff;
@@ -27,6 +28,8 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
+  position: relative;
+  padding-right: 1rem; /* space from right edge */
 }
 
 .navbar-links a {
@@ -43,6 +46,8 @@
 /* Theme dropdown */
 .theme-toggle {
   position: relative;
+  z-index: 10000; /* above backgrounds */
+  margin-right: 3.5rem; /* space from edge */
 }
 
 .theme-btn {
@@ -51,16 +56,21 @@
   color: white;
   cursor: pointer;
   font-size: 1rem;
+  transition: color 0.3s;
+}
+
+.theme-btn:hover {
+  color: #a8cfff;
 }
 
 .theme-menu {
   position: absolute;
   right: 0;
   top: 30px;
-  background: rgba(20, 20, 40, 0.9);
+  background: rgba(20, 20, 40, 0.95);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
 }
 
 .theme-menu div {
@@ -81,6 +91,8 @@
   flex-direction: column;
   cursor: pointer;
   gap: 5px;
+  margin-right: 0.5rem; /* inset from right edge */
+  z-index: 10000;
 }
 
 .hamburger span {
@@ -99,7 +111,7 @@
     width: 100%;
     flex-direction: column;
     align-items: flex-start;
-    background: rgba(10, 10, 20, 0.9);
+    background: rgba(10, 10, 20, 0.95);
     padding: 1rem;
     display: none;
   }

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import "./galaxy.css";
 import galaxyVideo from "../../assets/Galaxy1.mp4";
-import Navbar from "../Navbar";
 import N1 from "../../assets/N1.png";
 import N2 from "../../assets/N2.png";
 import N3 from "../../assets/N3.png";
@@ -19,7 +18,7 @@ const hobbies = [img1, img2, img3, img4, img5, img6, img7, img8];
 const notepads = [N1, N2, N3, N4];
 const colors = ["#ffffff", "#fffb00", "#00ffea", "#ff00ff"];
 
-const Galaxy = ({ onThemeChange }) => {
+const Galaxy = () => {
   const [selectedNotepad, setSelectedNotepad] = useState(N1);
   const [noteColor, setNoteColor] = useState(colors[0]);
   const [notes, setNotes] = useState({ N1: "", N2: "", N3: "", N4: "" });
@@ -36,8 +35,6 @@ const Galaxy = ({ onThemeChange }) => {
 
   return (
     <div className="galaxy-page">
-      <Navbar onThemeChange={onThemeChange} />
-
       {/* Video Section */}
       <div className="video-container">
         <video
@@ -96,9 +93,7 @@ const Galaxy = ({ onThemeChange }) => {
                 <img
                   key={idx}
                   src={np}
-                  className={`notepad-thumb ${
-                    selectedNotepad === np ? "selected" : ""
-                  }`}
+                  className={`notepad-thumb ${selectedNotepad === np ? "selected" : ""}`}
                   onClick={() => setSelectedNotepad(np)}
                   alt={`Notepad ${idx + 1}`}
                 />
