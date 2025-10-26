@@ -96,9 +96,12 @@
 
 .hobbies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 40px;
+  grid-template-columns: repeat(4, 1fr); /* exactly 4 circles per row */
+  gap: 50px;
   justify-items: center;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .hobby-circle {
@@ -112,6 +115,20 @@
   background: rgba(255, 255, 255, 0.1);
   transition: transform 0.3s, box-shadow 0.3s;
 }
+
+/* Responsive for tablets and phones */
+@media (max-width: 1024px) {
+  .hobbies-grid {
+    grid-template-columns: repeat(2, 1fr); /* 2 per row on tablets */
+  }
+}
+
+@media (max-width: 600px) {
+  .hobbies-grid {
+    grid-template-columns: repeat(1, 1fr); /* 1 per row on small screens */
+  }
+}
+
 
 .hobby-circle:hover {
   transform: scale(1.05);

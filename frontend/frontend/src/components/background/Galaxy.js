@@ -51,7 +51,7 @@ const GalaxyBackground = () => {
         <section className="hero-section">
           <h1 className="hero-title">Nebula</h1>
           <p className="hero-tagline">
-            Your hobbies are galaxies — explore them one by one ✨
+            Your hobbies are galaxies — explore them one by one 
           </p>
         </section>
 
