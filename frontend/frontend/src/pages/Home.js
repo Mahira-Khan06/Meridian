@@ -20,11 +20,13 @@ const Home = () => {
       <GalaxyBackground />
       <Navbar />
 
+      {/* Hero Section */}
       <section className="hero-section">
         <h1 className="hero-title">Nebula</h1>
         <p className="hero-tagline">Where your passions form constellations</p>
       </section>
 
+      {/* Hobbies Section */}
       <section className="hobbies-section">
         <h2 className="hobbies-title">Unveil Your Hobbies</h2>
         <div className="hobbies-grid">

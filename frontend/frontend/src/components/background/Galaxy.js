@@ -5,9 +5,11 @@ import galaxyVideo from "../../assets/Galaxy1.mp4";
 const GalaxyBackground = () => {
   useEffect(() => {
     const starContainer = document.getElementById("stars");
+    if (!starContainer) return;
+
     for (let i = 0; i < 120; i++) {
       const star = document.createElement("div");
-      const size = Math.random() * 2 + 1; // smaller stars for realism
+      const size = Math.random() * 2 + 1;
       star.style.width = `${size}px`;
       star.style.height = `${size}px`;
       star.style.top = `${Math.random() * 100}%`;
@@ -21,23 +23,11 @@ const GalaxyBackground = () => {
 
   return (
     <div className="galaxy-container">
-      {/* BACKGROUND VIDEO */}
       <video autoPlay loop muted playsInline className="galaxy-video">
         <source src={galaxyVideo} type="video/mp4" />
       </video>
-
-      {/* FOG / GLOW LAYER */}
       <div className="fog-layer"></div>
-
-      {/* STARS */}
       <div id="stars"></div>
-
-      {/* TEXT */}
-      <div className="central-text">
-        Your hobbies are galaxies,
-        <br />explore them
-        <p className="sub-text">Let your curiosity orbit endlessly ✨</p>
-      </div>
     </div>
   );
 };
