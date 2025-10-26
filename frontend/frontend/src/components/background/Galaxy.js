@@ -19,7 +19,7 @@ const hobbies = [img1, img2, img3, img4, img5, img6, img7, img8];
 const notepads = [N1, N2, N3, N4];
 const colors = ["#ffffff", "#fffb00", "#00ffea", "#ff00ff"];
 
-const Galaxy = () => {
+const Galaxy = ({ onThemeChange }) => {
   const [selectedNotepad, setSelectedNotepad] = useState(N1);
   const [noteColor, setNoteColor] = useState(colors[0]);
   const [notes, setNotes] = useState({ N1: "", N2: "", N3: "", N4: "" });
@@ -36,14 +36,20 @@ const Galaxy = () => {
 
   return (
     <div className="galaxy-page">
-      <Navbar />
+      <Navbar onThemeChange={onThemeChange} />
 
-      {/* Video */}
+      {/* Video Section */}
       <div className="video-container">
-        <video className="background-video" src={galaxyVideo} autoPlay loop muted />
+        <video
+          className="background-video"
+          src={galaxyVideo}
+          autoPlay
+          loop
+          muted
+        />
         <div className="overlay-text">
-          <h1>Nebula</h1>
-          <p>Your hobbies are galaxies — explore them one by one.</p>
+          <h1 className="hero-title">Nebula</h1>
+          <p className="hero-tagline">Your hobbies are galaxies — explore them one by one.</p>
         </div>
       </div>
 
@@ -67,7 +73,10 @@ const Galaxy = () => {
           <p>Create stars and patterns that reflect your hobbies or thoughts.</p>
         </div>
         <div className="right-panel">
-          <div className="notepad-panel" style={{ backgroundColor: noteColor }}>
+          <div
+            className="notepad-panel"
+            style={{ backgroundColor: noteColor }}
+          >
             <textarea
               className="notepad-input"
               value={notes[`N${notepads.indexOf(selectedNotepad) + 1}`]}
@@ -87,7 +96,9 @@ const Galaxy = () => {
                 <img
                   key={idx}
                   src={np}
-                  className={`notepad-thumb ${selectedNotepad === np ? "selected" : ""}`}
+                  className={`notepad-thumb ${
+                    selectedNotepad === np ? "selected" : ""
+                  }`}
                   onClick={() => setSelectedNotepad(np)}
                   alt={`Notepad ${idx + 1}`}
                 />

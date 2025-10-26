@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -28,28 +29,9 @@ function App() {
   return (
     <Router>
       <div className="app-container">
+        <Navbar onThemeChange={setTheme} /> {/* GLOBAL NAVBAR */}
+
         {renderBackground()}
-
-        <nav className="navbar">
-          <h2 className="logo">🌌 Nebula</h2>
-          <div className="nav-links">
-            <Link to="/">Home</Link>
-            <Link to="/dashboard">Dashboard</Link>
-            <Link to="/login">Login</Link>
-            <Link to="/signup">Signup</Link>
-          </div>
-
-          <select
-            className="theme-selector"
-            value={theme}
-            onChange={(e) => setTheme(e.target.value)}
-          >
-            <option value="galaxy">Galaxy</option>
-            <option value="underwater">Underwater</option>
-            <option value="forest">Forest</option>
-            <option value="desert">Desert</option>
-          </select>
-        </nav>
 
         <main>
           <Routes>
