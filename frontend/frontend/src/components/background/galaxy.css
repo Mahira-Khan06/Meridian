@@ -1,10 +1,9 @@
-/* --- GALAXY BACKGROUND LAYERS --- */
+/* --- BACKGROUND LAYERS --- */
 .galaxy-container {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  height: auto;
   overflow-x: hidden;
-  overflow-y: auto; /* allow scrolling */
   background: transparent;
 }
 
@@ -50,80 +49,73 @@
   50% { opacity: 1; }
 }
 
-/* --- FOREGROUND CONTENT --- */
+/* --- CONTENT --- */
 .galaxy-content {
   position: relative;
-  z-index: 5; /* above stars + fog + video */
+  z-index: 5;
+  width: 100%;
+  min-height: 200vh; /* allows scroll */
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
   color: white;
 }
 
 /* --- HERO SECTION --- */
 .hero-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 150px 20px 80px;
   text-align: center;
-  min-height: 80vh;
+  padding: 140px 20px 60px;
 }
 
 .hero-title {
-  font-size: 4.5rem;
+  font-size: 4rem;
   color: #fff;
-  text-shadow: 0 0 25px rgba(255, 255, 255, 0.8);
-  margin-bottom: 15px;
-  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+  margin-bottom: 10px;
 }
 
 .hero-tagline {
-  font-size: 1.6rem;
-  color: #e0e0e0;
-  max-width: 700px;
+  font-size: 1.5rem;
+  color: #ddd;
 }
 
 /* --- HOBBIES SECTION --- */
 .hobbies-section {
-  padding: 80px 20px 120px;
+  margin-top: 80px;
+  padding: 60px 20px 120px;
   text-align: center;
   background: rgba(0, 0, 0, 0.25);
   width: 100%;
 }
 
 .hobbies-title {
-  font-size: 2.5rem;
-  color: white;
-  margin-bottom: 50px;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
+  font-size: 2.2rem;
+  margin-bottom: 40px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
 }
 
 .hobbies-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* 4 per row on large screens */
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 40px;
   justify-items: center;
 }
 
 .hobby-circle {
-  width: 200px;
-  height: 200px;
+  width: 220px;
+  height: 220px;
   border-radius: 50%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
   transition: transform 0.3s, box-shadow 0.3s;
 }
 
 .hobby-circle:hover {
-  transform: scale(1.08);
-  box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
 }
 
 .hobby-circle img {
@@ -139,14 +131,4 @@
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-/* --- SCROLLBAR STYLING (optional aesthetic) --- */
-.galaxy-container::-webkit-scrollbar {
-  width: 8px;
-}
-
-.galaxy-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
 }

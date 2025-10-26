@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import "./galaxy.css";
-import galaxyVideo from "../../assets/Galaxy1.mp4";
 import Navbar from "../Navbar";
+import galaxyVideo from "../../assets/Galaxy1.mp4";
 
 import img1 from "../../assets/img1.png";
 import img2 from "../../assets/img2.png";
@@ -16,6 +16,7 @@ const GalaxyBackground = () => {
   useEffect(() => {
     const starContainer = document.getElementById("stars");
     if (!starContainer) return;
+    starContainer.innerHTML = "";
 
     for (let i = 0; i < 120; i++) {
       const star = document.createElement("div");
@@ -35,20 +36,22 @@ const GalaxyBackground = () => {
 
   return (
     <div className="galaxy-container">
+      {/* Background */}
       <video autoPlay loop muted playsInline className="galaxy-video">
         <source src={galaxyVideo} type="video/mp4" />
       </video>
       <div className="fog-layer"></div>
       <div id="stars"></div>
 
-      <Navbar />
-
+      {/* Foreground content */}
       <div className="galaxy-content">
+        <Navbar />
+
         {/* Hero Section */}
         <section className="hero-section">
           <h1 className="hero-title">Nebula</h1>
           <p className="hero-tagline">
-            Your hobbies are galaxies. Explore them.
+            Your hobbies are galaxies — explore them one by one ✨
           </p>
         </section>
 
