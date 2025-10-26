@@ -1,6 +1,16 @@
 import React, { useEffect } from "react";
 import "./galaxy.css";
 import galaxyVideo from "../../assets/Galaxy1.mp4";
+import Navbar from "../Navbar";
+
+import img1 from "../../assets/img1.png";
+import img2 from "../../assets/img2.png";
+import img3 from "../../assets/img3.png";
+import img4 from "../../assets/img4.png";
+import img5 from "../../assets/img5.png";
+import img6 from "../../assets/img6.png";
+import img7 from "../../assets/img7.png";
+import img8 from "../../assets/img8.png";
 
 const GalaxyBackground = () => {
   useEffect(() => {
@@ -21,6 +31,8 @@ const GalaxyBackground = () => {
     }
   }, []);
 
+  const hobbies = [img1, img2, img3, img4, img5, img6, img7, img8];
+
   return (
     <div className="galaxy-container">
       <video autoPlay loop muted playsInline className="galaxy-video">
@@ -28,6 +40,31 @@ const GalaxyBackground = () => {
       </video>
       <div className="fog-layer"></div>
       <div id="stars"></div>
+
+      <Navbar />
+
+      <div className="galaxy-content">
+        {/* Hero Section */}
+        <section className="hero-section">
+          <h1 className="hero-title">Nebula</h1>
+          <p className="hero-tagline">
+            Your hobbies are galaxies. Explore them.
+          </p>
+        </section>
+
+        {/* Hobbies Section */}
+        <section className="hobbies-section">
+          <h2 className="hobbies-title">Unveil Your Hobbies</h2>
+          <div className="hobbies-grid">
+            {hobbies.map((img, index) => (
+              <div key={index} className="hobby-circle">
+                <img src={img} alt={`Hobby ${index + 1}`} />
+              </div>
+            ))}
+            <div className="hobby-circle add-circle">+</div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };
