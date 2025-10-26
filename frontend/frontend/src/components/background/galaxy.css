@@ -20,7 +20,7 @@ html, body {
 .video-container {
   position: relative;
   width: 78.66%; /* 4/6 of screen */
-  height: 70vh; /* larger video */
+  height: 80vh; /* larger video */
   margin: 3cm auto 60px; /* lower it down */
   overflow: hidden;
   border-radius: 20px;
@@ -68,7 +68,7 @@ html, body {
 
 /* --- Nebula text glow + pulse --- */
 .overlay-text {
-  font-size: 1.5rem;
+  font-size: 2.5rem;
   color: #fafafb;
   text-shadow: 0 0 15px rgba(80, 160, 255, 0.8),
                0 0 30px rgba(120, 200, 255, 0.6);
