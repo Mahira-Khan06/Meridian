@@ -1,38 +1,61 @@
-.background.underwater {
-  position: fixed;
+.underwater-page {
+  position: relative;
+  width: 100%;
+  min-height: 200vh;
+  overflow-x: hidden;
+  color: white;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* --- VIDEO SECTION --- */
+.underwater-video-container.video-container {
+  width: 78.66%;
+  height: 80vh;
+  margin: 3cm auto 60px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
+}
+
+.underwater-video-container.video-container video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.underwater-video-overlay.video-overlay {
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(to bottom, #2e8bc0, #145374);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: rgba(0, 0, 50, 0.35);
+  text-align: center;
 }
 
-.bubbles {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(circle, rgba(255,255,255,0.8) 2px, transparent 2px);
-  background-size: 20px 20px;
-  animation: bubbleRise 10s linear infinite;
+.underwater-video-overlay h1 {
+  font-size: 4rem;
+  margin: 0;
+  color: #00ffff;
+  text-shadow: 0 0 15px #00bfff, 0 0 30px #006666;
+  animation: underwater-pulse 2s infinite;
 }
 
-@keyframes bubbleRise {
-  0% { transform: translateY(100%); }
-  100% { transform: translateY(-100%); }
+.underwater-video-overlay p {
+  font-size: 1.5rem;
+  margin-top: 10px;
+  color: #00ffff;
+  text-shadow: 0 0 10px #0099ff;
 }
 
-.seaweed {
-  position: absolute;
-  bottom: 0;
-  width: 10px;
-  height: 100px;
-  background: #0a7f3c;
-  animation: sway 3s ease-in-out infinite alternate;
-  left: 30%;
-}
-
-@keyframes sway {
-  0% { transform: rotate(-5deg); }
-  100% { transform: rotate(5deg); }
+@keyframes underwater-pulse {
+  0% { text-shadow: 0 0 15px #00bfff, 0 0 30px #006666; }
+  50% { text-shadow: 0 0 25px #33ffff, 0 0 45px #0099ff; }
+  100% { text-shadow: 0 0 15px #00bfff, 0 0 30px #006666; }
 }
