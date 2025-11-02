@@ -13,7 +13,7 @@ const Background = ({ theme }) => {
     case "desert":
       return <Desert />;
     default:
-      return <Galaxy />; // default: galaxy
+      return <Galaxy />;
   }
 };
 
