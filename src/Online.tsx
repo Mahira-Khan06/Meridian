@@ -5,7 +5,7 @@ import { pages } from "./Reading";
 type Meta = Pick<Subject, "id" | "name" | "photo" | "hook">;
 export const picture = (s: Subject, base = "/art") =>
   s.id >= 1001 ? s.photo || "/art/27.webp" : base + "/" + s.id + ".webp";
-function register(m: Meta) {
+export function register(m: Meta) {
   if (
     !Number.isSafeInteger(m.id) ||
     m.id < 1001 ||
@@ -104,14 +104,14 @@ export function OnlineSearch({
     M("");
     if (q.trim().length < 2) return;
     const t = setTimeout(() => {
-      M("Searching Wikipedia…");
+      M("Searching marine articles…");
       api("ocean/search?q=" + encodeURIComponent(q.trim()))
         .then((a: Meta[]) => {
           if (live) {
             H(a);
             M(
               a.length
-                ? "Online results · Wikipedia"
+                ? "Marine articles · Wikipedia"
                 : "No online results. Try a scientific name.",
             );
           }
@@ -161,9 +161,15 @@ export function OnlineSearch({
     </section>
   );
 }
-type RecordItem = { id: string; name: string; by?: string; path?: string };
-export function Further({ s }: { s: Subject }) {
-  const [kind, K] = useState(""),
+type RecordItem = {
+  thumb?: string;
+  id: string;
+  name: string;
+  by?: string;
+  path?: string;
+};
+export function Further({ s, initial = "" }: { s: Subject; initial?: string }) {
+  const [kind, K] = useState(initial),
     [list, L] = useState<RecordItem[]>([]),
     [choice, C] = useState(""),
     [msg, M] = useState("");
@@ -178,6 +184,7 @@ export function Further({ s }: { s: Subject }) {
       .then((items: RecordItem[]) => {
         if (live) {
           L(items);
+          if (kind === "models" && items.length) C(items[0].id);
           M(
             items.length
               ? ""
@@ -196,7 +203,13 @@ export function Further({ s }: { s: Subject }) {
   }, [kind, term]);
   return (
     <div className="further">
-      <h3>Explore further</h3>
+      <h3>
+        {kind === "models"
+          ? "Community models"
+          : kind === "video"
+            ? "Video lessons"
+            : "Explore further"}
+      </h3>
       <div className="row">
         {[
           ["taxonomy", "WoRMS taxonomy"],
@@ -222,6 +235,17 @@ export function Further({ s }: { s: Subject }) {
                   ? "YouTube · external lessons"
                   : "World Register of Marine Species")}
           </p>
+          {choice && kind !== "taxonomy" && (
+            <iframe
+              title="External lesson"
+              allowFullScreen
+              src={
+                kind === "video"
+                  ? "https://www.youtube-nocookie.com/embed/" + choice
+                  : "https://sketchfab.com/models/" + choice + "/embed"
+              }
+            />
+          )}
           {list.map((x) =>
             kind === "taxonomy" ? (
               <a
@@ -238,20 +262,12 @@ export function Further({ s }: { s: Subject }) {
               </a>
             ) : (
               <button key={x.id} className="source" onClick={() => C(x.id)}>
+                {x.thumb && kind === "models" && (
+                  <img width="112" loading="lazy" alt="" src={x.thumb} />
+                )}{" "}
                 {x.name} · {x.by}
               </button>
             ),
-          )}
-          {choice && kind !== "taxonomy" && (
-            <iframe
-              title="External lesson"
-              allowFullScreen
-              src={
-                kind === "video"
-                  ? "https://www.youtube-nocookie.com/embed/" + choice
-                  : "https://sketchfab.com/models/" + choice + "/embed"
-              }
-            />
           )}
           <p>
             <a
@@ -280,5 +296,32 @@ export function Further({ s }: { s: Subject }) {
         </>
       )}
     </div>
+  );
+}
+
+export function Catalogue3D() {
+  const [id, setId] = useState(6);
+  const options = subjects.filter((s) =>
+    [6, 11, 9, 8, 10, 23, 2, 20, 25, 22, 12, 21].includes(s.id),
+  );
+  return (
+    <section>
+      <h2>More animals in 3D</h2>
+      <label>
+        Browse Sketchfab by subject{" "}
+        <select value={id} onChange={(e) => setId(Number(e.target.value))}>
+          {options.map((s) => (
+            <option value={s.id} key={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Further
+        key={id}
+        initial="models"
+        s={options.find((s) => s.id === id)!}
+      />
+    </section>
   );
 }

@@ -1,7 +1,7 @@
 {
-  "name": "meridian-science",
+  "name": "meridian",
   "version": "1.0.0",
-  "description": "Ocean-first visual field guide with a personal notebook",
+  "description": "visual field guide",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "build": "tsc --noEmit && vite build",

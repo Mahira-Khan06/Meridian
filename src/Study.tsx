@@ -1,3 +1,5 @@
+import { MoreLife } from "./Explore";
+import { Robot, useVoice } from "./Robot";
 import { OnlineSearch, picture, Further } from "./Online";
 import { FieldMedia } from "./FieldMedia";
 import { Reading } from "./Reading";
@@ -104,6 +106,20 @@ export function Guide({ s, store, open }: Props) {
       <small>
         {s.id === 0 ? "Field guide" : "Field notes"} · {s.name}
       </small>
+      <div className="row topicNav">
+        {[
+          ["model", "3D viewer"],
+          ["film", "Footage"],
+          ["papers", "Research"],
+          ["records", "Observations"],
+          ["tutor", "Teacher"],
+          ["dive", "Expedition"],
+        ].map(([a, b]) => (
+          <button key={a} onClick={() => open(a)}>
+            {b}
+          </button>
+        ))}
+      </div>
       <div className="bookbar">
         <select
           aria-label="Chapter"
@@ -130,6 +146,7 @@ export function Guide({ s, store, open }: Props) {
       </div>
       <progress max={s.chapters.length} value={n} />
       <article ref={ref} style={{ fontSize: font }}>
+        <MoreLife s={s} key={s.id} />
         <h2>{title}</h2>
         <FieldMedia key={s.id + "-" + i} s={s} chapter={i} title={title} />
         {s.id === 0 && [0, 4, 5].includes(i) && <Life />}
@@ -267,6 +284,7 @@ export function Notes({ s, store, open }: Props) {
   );
 }
 export function Tutor({ s, config, open }: Props) {
+  const voiceState = useVoice();
   const [q, Q] = useState(""),
     [answer, A] = useState(""),
     [voice, V] = useState(true),
@@ -348,10 +366,11 @@ export function Tutor({ s, config, open }: Props) {
     }
     A(result);
     B(false);
-    if (voice && document.querySelector(".tutor")) speak(result);
+    if (voice && document.querySelector(".tutor")) voiceState.read(result);
   }
   return (
     <div className="tutor">
+      <Robot thinking={busy} talk={voiceState.speaking} />
       <small>{config.ai ? "AI companion" : "Local chapter finder"}</small>
       <h2>Ask the guide</h2>
       <p>
@@ -397,8 +416,8 @@ export function Tutor({ s, config, open }: Props) {
             <button
               type="button"
               onClick={() => {
-                if (voice) speechSynthesis.cancel();
-                else if (answer) speak(answer);
+                if (voice) voiceState.stop();
+                else if (answer) voiceState.read(answer);
                 V(!voice);
               }}
             >
@@ -429,14 +448,17 @@ export function Library({
   const list = subjects.filter(
     (s) =>
       (!saved || store.read("star:" + s.id) === "1") &&
-      JSON.stringify(s).toLowerCase().includes(q.trim().toLowerCase()),
+      [s.name, s.latin, s.zone, s.hook]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.trim().toLowerCase()),
   );
   return (
     <>
       <small>Expedition library</small>
       <h2>Explore subjects</h2>
       <input
-        placeholder="Search names, habitats and chapters"
+        placeholder="Search names and habitats"
         value={q}
         onChange={(e) => {
           Q(e.target.value);

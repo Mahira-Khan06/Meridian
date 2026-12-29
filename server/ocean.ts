@@ -1,3 +1,4 @@
+import { research } from "./research.ts";
 import type { Express } from "express";
 import { rateLimit } from "express-rate-limit";
 import type { Subject } from "../src/subjects.ts";
@@ -23,6 +24,36 @@ async function get(url: string) {
 }
 const wiki =
   "https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&";
+const marineTerms =
+  /\b(marine|ocean\w*|seas?|saltwater|seawater|coast\w*|tidal|tides|estuar\w+|benthic|pelagic|abyss\w+|hadal|reefs?|corals?|kelp|seagrass|mangroves?|whales?|cetaceans?|dolphins?|sharks?|jellyfish|octopus\w*|cephalopod\w*|squid|pinnipeds?|bioluminescen\w+|hydrothermal vents?|plankton\w*)\b/i;
+const irrelevant =
+  /\b(disambiguation|football|basketball|soccer|cartoons?|film|movies?|television|anime|fictional|video games?|software|emulator|album|musician|novel|sports team|roller coaster|comics?|drilling rig|band|song|popular culture|cyclone|singer|sitcom|animated series|topics referred to|ships?|navy|submarine|aquarium trade simulator)\b/i;
+export function marinePage(p: any) {
+  const summary = [
+    p.title,
+    p.description,
+    (p.extract || "").split(/(?<=\.)\s/)[0],
+  ].join(" ");
+  return (
+    !/river dolphin|freshwater/i.test(p.title + " " + p.description) &&
+    !irrelevant.test(summary) &&
+    marineTerms.test(summary + " " + (p.extract || "").slice(0, 430))
+  );
+}
+export async function marineSearch(q: string) {
+  if (irrelevant.test(q)) return [];
+  const d = await get(
+    wiki +
+      "generator=search&gsrsearch=" +
+      encodeURIComponent(q) +
+      "&gsrlimit=10&prop=pageimages%7Cdescription%7Cextracts&exintro=1&explaintext=1&exlimit=10&exchars=550&pithumbsize=640",
+  );
+  if (d.error) throw Error();
+  return (d.query?.pages || [])
+    .filter(marinePage)
+    .sort((a: any, b: any) => a.index - b.index)
+    .map(meta);
+}
 function meta(p: any) {
   const file = p.thumbnail?.source;
   return {
@@ -95,19 +126,45 @@ export function ocean(app: Express) {
       if (!q) return void res.status(400).json({ error: "Enter a name" });
       const term = encodeURIComponent(q);
       try {
-        if (kind === "search") {
+        if (kind === "papers" || kind === "paper")
+          return void res.json(await research(kind, q));
+        if (kind === "search") return void res.json(await marineSearch(q));
+        if (kind === "observations") {
+          const d = await get(
+            "https://api.obis.org/v3/occurrence?scientificname=" +
+              term +
+              "&size=60",
+          );
+          return void res.json({
+            total: d.total,
+            records: (d.results || [])
+              .filter(
+                (x: any) =>
+                  !x.absence &&
+                  Number.isFinite(x.decimalLatitude) &&
+                  Number.isFinite(x.decimalLongitude),
+              )
+              .map((x: any) => ({
+                lat: x.decimalLatitude,
+                lng: x.decimalLongitude,
+                year: x.date_year,
+                place: x.country || x.locality,
+                depth: x.minimumDepthInMeters ?? x.depth,
+                dataset: x.dataset_id,
+              })),
+          });
+        }
+        if (kind === "topic") {
           const d = await get(
             wiki +
-              "generator=search&gsrsearch=" +
+              "titles=" +
               term +
-              "&gsrlimit=8&prop=pageimages%7Cdescription&pithumbsize=640",
+              "&prop=extracts&explaintext=1&redirects=1",
           );
-          if (d.error) throw Error();
-          return void res.json(
-            (d.query?.pages || [])
-              .sort((a: any, b: any) => a.index - b.index)
-              .map(meta),
-          );
+          const article = d.query?.pages?.[0];
+          if (!article?.extract || article.ns !== 0 || !marinePage(article))
+            throw Error();
+          return void res.json({ chapters: splitText(article.extract) });
         }
         if (kind === "guide") return void res.json(await guide(Number(q)));
         if (kind === "taxonomy") {
@@ -138,11 +195,20 @@ export function ocean(app: Express) {
           return void res.json(
             d.results
               .filter(
-                (m: any) => !m.isAgeRestricted && /^[a-z0-9]+$/i.test(m.uid),
+                (m: any) =>
+                  !m.isAgeRestricted &&
+                  !irrelevant.test(m.name) &&
+                  !/\b(fantasy|sushi|mascot|cartoon|chibi|plush|pokemon|minecraft|roblox)\b/i.test(
+                    m.name,
+                  ) &&
+                  /^[a-z0-9]+$/i.test(m.uid),
               )
               .map((m: any) => ({
                 id: m.uid,
                 name: m.name,
+                thumb: m.thumbnails?.images?.find(
+                  (i: any) => i.width >= 300 && i.width < 900,
+                )?.url,
                 by: m.user?.displayName,
               })),
           );

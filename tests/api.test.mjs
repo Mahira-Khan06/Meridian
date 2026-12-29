@@ -87,3 +87,33 @@ test("Online articles separate headings and remove references", async () => {
     ],
   );
 });
+test("Research keeps licensed paper paragraphs and drops figure captions", async () => {
+  const { sections } = await import("../server/research.ts");
+  const body =
+    "<body><sec><title>Results</title><p>A <italic>finding</italic>.</p><fig><p>Omit</p></fig></sec></body>";
+  assert.throws(() => sections(body));
+  assert.deepEqual(
+    sections(
+      "<permissions>https://creativecommons.org/licenses/by/4.0/</permissions>" +
+        body,
+    ).parts,
+    [["Results", "A finding."]],
+  );
+});
+test("Marine catalogue excludes entertainment and unrelated entries", async () => {
+  const { marinePage } = await import("../server/ocean.ts");
+  assert.ok(marinePage({ title: "Dolphin", description: "Marine mammal" }));
+  for (const title of [
+    "Cartoon",
+    "Football",
+    "SpongeBob SquarePants (TV series)",
+  ])
+    assert.equal(marinePage({ title, description: "Entertainment" }), false);
+  assert.equal(
+    marinePage({
+      title: "Cartoon",
+      description: "animated cartoon about marine life",
+    }),
+    false,
+  );
+});

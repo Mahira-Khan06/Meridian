@@ -9,7 +9,9 @@ export async function api(
     method,
     headers: { "Content-Type": "application/json", "X-Atlas": "1" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(
+      path.startsWith("ocean/paper?") ? 60000 : 30000,
+    ),
   });
   const data = await r.json();
   if (!r.ok)
@@ -80,7 +82,11 @@ export async function createStore(user: {
             if (e.data.v === pending[k].v) {
               values[k].revision = e.data.revision;
               delete pending[k];
-            } else if (k.startsWith("note:") || k.startsWith("highlight:"))
+            } else if (
+              k.startsWith("memo:") ||
+              k.startsWith("note:") ||
+              k.startsWith("highlight:")
+            )
               pending[k].remote = e.data;
             else pending[k].revision = e.data.revision;
             persist();

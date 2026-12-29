@@ -1,0 +1,205 @@
+.research {
+  margin: 22px auto;
+  max-width: 1120px;
+}
+.research .paperCard {
+  display: grid;
+  grid-template-columns: 40px 1fr 76px;
+  text-align: left;
+  border: 0;
+  border-top: var(--line);
+  border-radius: 0;
+  white-space: normal;
+  padding: 21px 8px;
+  background: none;
+  width: 100%;
+  color: #9cbecd;
+  font-weight: 400;
+  gap: 12px;
+}
+.research .paperCard:hover {
+  background: #093143;
+}
+.research .paperCard h3,
+.studyTitle h2 {
+  color: #f6f3e7;
+  font: normal 22px/1.26 Georgia;
+  margin: 8px 0;
+}
+.studyTitle {
+  margin: 20px 0;
+}
+.research .studyTitle h2 {
+  font: normal clamp(23px, 3vw, 30px)/1.2 Georgia;
+  margin: 9px 0;
+}
+.readerLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 195px;
+  gap: 25px;
+}
+.spread {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  perspective: 1200px;
+  color: #1a3553;
+  box-shadow:
+    0 4px #bcb098,
+    0 7px #7e827e,
+    0 11px #13436a,
+    0 18px 34px #0006;
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+.sheet {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 32px);
+  background: linear-gradient(90deg, #f8f3e7, #f5efdf 88%, #ccc2af);
+  border-radius: 9px 0 0 9px;
+}
+.sheet small {
+  color: #346680;
+}
+.sheet p,
+.sheet label,
+.sheet summary {
+  color: #324d60;
+  font: 14px/1.55 system-ui;
+  white-space: pre-line;
+}
+.sheet summary {
+  cursor: pointer;
+}
+.sheet select,
+.sheet textarea {
+  width: 100%;
+  background: transparent;
+  color: #143253;
+  border: 1px solid #adb9b9;
+  padding: 9px;
+  border-radius: 4px;
+  margin: 14px 0;
+  min-height: 0;
+}
+.sheet label {
+  display: block;
+  margin-top: 22px;
+}
+.sheet textarea {
+  height: 140px;
+  background: repeating-linear-gradient(
+    transparent 0 24px,
+    #a9b6b788 24px 25px
+  );
+  line-height: 25px;
+  padding: 0 5px;
+  margin: 5px 0;
+}
+.pageText {
+  background: linear-gradient(90deg, #c7bda8, #f8f3e7 7%, #fffbf1);
+  border-radius: 0 10px 10px 0;
+  transform-origin: left;
+  position: relative;
+}
+.pageText:before {
+  content: "";
+  position: absolute;
+  right: 24px;
+  top: 0;
+  width: 16px;
+  height: 43px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  background: #144c97;
+}
+.pageText p {
+  font: 18px/1.55 Georgia;
+  color: #20354a;
+  margin: 10px 0;
+}
+.pageText h3 {
+  font: normal 28px/1.14 Georgia;
+  color: #10294a;
+  margin: 18px 0;
+}
+.turns {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 29px 0;
+}
+.bookBot {
+  text-align: center;
+  color: #c8e7ff;
+  line-height: 1.55;
+}
+.bookBot svg.merbot {
+  width: 100%;
+  max-width: 185px;
+  margin: auto;
+}
+.bookBot button {
+  margin: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nextLeaf {
+    animation: nextLeaf 0.48s ease-out;
+  }
+  .backLeaf {
+    animation: backLeaf 0.48s ease-out;
+  }
+  @keyframes nextLeaf {
+    from {
+      transform: rotateY(-82deg);
+      filter: brightness(0.6);
+    }
+  }
+  @keyframes backLeaf {
+    from {
+      transform: rotateY(82deg);
+      filter: brightness(0.6);
+    }
+  }
+}
+@media (max-width: 860px) {
+  .readerLayout {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 10px;
+  }
+  .bookBot {
+    display: flex;
+    align-items: center;
+    text-align: left;
+  }
+  .bookBot svg.merbot {
+    width: 105px;
+    margin: 0 20px 0 0;
+  }
+  .bookBot p {
+    margin: 0;
+  }
+}
+@media (max-width: 590px) {
+  .spread {
+    display: flex;
+    flex-direction: column-reverse;
+    background: #f8f3e7;
+  }
+  .sheet {
+    border-radius: 8px;
+    background: none;
+  }
+  .pageText p {
+    font-size: 17px;
+  }
+  .research .paperCard {
+    grid-template-columns: 1fr;
+  }
+  .paperCard > span:first-child {
+    display: none;
+  }
+  .sheet textarea {
+    height: 78px;
+  }
+}

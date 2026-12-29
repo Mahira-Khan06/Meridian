@@ -1,5 +1,6 @@
+import { Research } from "./Research";
 import { Lab } from "./Lab";
-import { OnlineSearch, picture } from "./Online";
+import { Catalogue3D, OnlineSearch, picture } from "./Online";
 import { useState } from "react";
 import { Logo } from "./Login";
 import { subjects } from "./subjects";
@@ -35,11 +36,13 @@ export function Home({
   go,
   open,
   initial = -1,
+  ai = false,
 }: {
   store?: Store;
-  go: (n: number) => void;
+  go: (n: number, model?: boolean) => void;
   open: (p: string) => void;
   initial?: number;
+  ai?: boolean;
 }) {
   const [page, P] = useState(initial === 1 ? "Field guides" : ""),
     [q, Q] = useState(""),
@@ -61,7 +64,7 @@ export function Home({
       (sets[groups.indexOf(page)] || subjects.map((t) => t.id)).includes(
         s.id,
       ) &&
-      [s.name, s.latin, s.zone, ...s.chapters.flat()]
+      [s.name, s.latin, s.zone, s.hook]
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase().trim()) &&
@@ -77,7 +80,7 @@ export function Home({
       {ids.map((id) => {
         const s = subjects.find((a) => a.id === id)!;
         return (
-          <button key={id} onClick={() => go(id)}>
+          <button key={id} onClick={() => go(id, mode === "3D")}>
             <img src={picture(s)} alt="" />
             <strong>{s.name}</strong>
             <i>{s.latin}</i>
@@ -174,32 +177,21 @@ export function Home({
           value={q}
           onChange={(e) => {
             Q(e.target.value);
-            M("All");
+            if (mode !== "3D") M("All");
           }}
-          placeholder="Search species, habitats and ocean science"
+          placeholder={
+            page === "Research"
+              ? "Search marine studies by topic or species"
+              : "Search species, habitats and ocean science"
+          }
         />
-        {page || q ? (
+        {page === "Research" ? (
+          <Research q={q} search={Q} store={store} ai={ai} />
+        ) : page || q ? (
           <>
             <h2>{q ? "Search results" : page}</h2>
             {page === "Ocean Lab" && !q ? (
               <Lab />
-            ) : page === "Research" ? (
-              list.map((s) => (
-                <details key={s.id}>
-                  <summary>{s.name}</summary>
-                  {s.sources.map(([title, url]) => (
-                    <a
-                      className="source"
-                      target="_blank"
-                      rel="noreferrer"
-                      key={url}
-                      href={url}
-                    >
-                      {title}
-                    </a>
-                  ))}
-                </details>
-              ))
             ) : (
               <>
                 <div className="row">
@@ -215,13 +207,22 @@ export function Home({
                     ),
                   )}
                 </div>
+                {mode === "3D" && (
+                  <p>
+                    Four animated anatomy lessons · Search a marine animal above
+                    to discover Sketchfab models. Availability varies.
+                  </p>
+                )}
                 {cards(list.map((s) => s.id))}
+                {mode === "3D" && !q && <Catalogue3D />}
               </>
             )}
             {!list.length && !q && page !== "Ocean Lab" && (
               <p>No matching entries.</p>
             )}
-            {mode === "All" && <OnlineSearch q={q} go={go} />}
+            {(mode === "All" || mode === "3D") && (
+              <OnlineSearch q={q} go={(n) => go(n, mode === "3D")} />
+            )}
           </>
         ) : (
           <>

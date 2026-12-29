@@ -1,49 +1,126 @@
 import { useState } from "react";
-import type { Store } from "./sync";
+import { api, type Store } from "./sync";
 import { subjects } from "./subjects";
-const names = ["Sunlight", "Twilight", "Midnight", "Abyssal", "Hadal"];
-const stops = [12, 500, 1200, 4300, 7200];
-const tips = [
-  "Compare the reef in daylight and darkness. Many lanternfish travel toward the surface after sunset.",
-  "Change the time of day. Many lanternfish leave this layer at night. Switch off the lamp to look for light organs.",
-  "Try switching off the lamp. A tiny light near the jaws can attract prey in darkness.",
-  "Sinking organic debris feeds animals on the abyssal plain. Use the lamp to look for a sediment feeder.",
-  "Compare the pressure here with the surface. A gas-filled chamber would compress dramatically. A water-rich animal faces a different challenge inside its cells.",
+import { register } from "./Online";
+import { MoreLife } from "./Explore";
+import { FieldMedia } from "./FieldMedia";
+const zones = [
+  [
+    "Sunlight",
+    "0–200 m",
+    "Who feeds the reef?",
+    "Sunlit water supports photosynthesis. Microscopic phytoplankton sustain open-water food webs, while many reef corals rely on algae living in their tissue. Compare a grazing turtle with a plankton-filtering ray.",
+    "Follow energy from algae or plankton to a larger animal.",
+  ],
+  [
+    "Twilight",
+    "200–1,000 m",
+    "The nightly commute",
+    "The light here is too weak to sustain most photosynthesis. Many lanternfishes shelter at depth by day and ascend after dusk to feed on zooplankton. Returning animals carry carbon into deeper water.",
+    "Compare a migrating lanternfish with a vampire squid collecting sinking particles.",
+  ],
+  [
+    "Midnight",
+    "1,000–4,000 m",
+    "Finding food without daylight",
+    "Sunlight has disappeared. Some predators wait with an illuminated lure. Others detect moving prey using sensory systems tuned to disturbances in the surrounding water. Large mouths help exploit infrequent meals.",
+    "Compare the hunting tactics of a seadevil and a gulper eel.",
+  ],
+  [
+    "Abyssal",
+    "4,000–6,000 m",
+    "Food from above",
+    "Dead plankton, waste and other organic fragments sink as marine snow. Sediment feeders recycle the fraction that reaches the abyssal plain. A large carcass can supply an unusually concentrated food source.",
+    "Look for the different ways scavengers and sediment feeders gather food.",
+  ],
+  [
+    "Hadal",
+    "6,000–11,000 m",
+    "Living in a trench",
+    "Deep trenches can concentrate organic debris. Snailfish lack a gas-filled swim bladder, but pressure also affects proteins. Below the known fish range, invertebrates and microbes are still active.",
+    "Compare fish at the upper trench with amphipods farther down.",
+  ],
+];
+const depth = [12, 500, 1200, 4300, 7200];
+const local = [[0, 5, 6, 7, 8, 9, 10, 11, 12], [22, 23, 1], [2], [20], [21]];
+const guests = [
+  ["Reef manta ray", "Hawksbill sea turtle"],
+  ["Barreleye", "Hatchetfish", "Bristlemouth"],
+  ["Gulper eel", "Fangtooth", "Black swallower", "Giant squid"],
+  ["Tripod fish", "Dumbo octopus", "Sea pig", "Grenadier fish"],
+  ["Hirondellea gigas", "Alicella gigantea", "Mariana snailfish"],
 ];
 export function Dive({
   store,
   select,
 }: {
   store: Store;
-  select: (id: number) => void;
+  select: (id: number, panel?: string) => void;
 }) {
-  const [d, D] = useState(Number(store.read("progress:90") || 12)),
+  const [d, D] = useState(
+      Math.min(11000, Math.max(0, +store.read("progress:90") || 12)),
+    ),
     [night, N] = useState(false),
     [lamp, L] = useState(true),
-    [ping, P] = useState(false),
-    [scan, S] = useState(false),
-    [snow, A] = useState(false);
+    [snow, S] = useState(false),
+    [picked, P] = useState(+store.read("progress:98") || 0),
+    [error, E] = useState(""),
+    [film, V] = useState(false);
   const z = d < 200 ? 0 : d < 1000 ? 1 : d < 4000 ? 2 : d < 6000 ? 3 : 4;
-  const id = d > 8250 ? null : [night ? 22 : 0, night ? 23 : 22, 2, 20, 21][z];
-  const s = subjects.find((a) => a.id === id),
-    p = 1 + d / 10.1,
-    dark = z >= 2 || night || z === 1;
-  function move(v: number) {
-    D(v);
-    store.write("progress:90", String(v));
-    P(false);
-    S(false);
+  const ids = d > 8336 ? [] : z === 0 && night ? [22, ...local[0]] : local[z];
+  const s = subjects.find(
+    (s) => s.id === (ids.includes(picked) ? picked : ids[0]),
+  );
+  const pressure = 1 + d / 10.1;
+  const [name, band, title, description, task] = zones[z];
+  function pick(i: number) {
+    P(i);
+    V(false);
+    E("");
+    store.write("progress:98", String(i));
+  }
+  function move(n: number) {
+    D(n);
+    store.write("progress:90", String(n));
+    V(false);
+    E("");
+  }
+  async function discover(animal: string) {
+    E("Finding " + animal + "…");
+    try {
+      const a = await api("ocean/search?q=" + encodeURIComponent(animal));
+      const match =
+        a.find(
+          (r: { name: string }) =>
+            r.name.toLowerCase() === animal.toLowerCase(),
+        ) ||
+        a.find((r: { name: string }) =>
+          r.name.toLowerCase().includes(animal.toLowerCase()),
+        );
+      if (!match) throw Error();
+      register(match);
+      select(match.id);
+    } catch {
+      E("No matching guide found for " + animal + ". Try another encounter.");
+    }
   }
   return (
-    <div className="exp">
-      <small>Virtual expedition · {store.status}</small>
-      <h2>{names[z]} zone</h2>
+    <div className="exp expedition">
+      <small>Expedition / {band}</small>
+      <h2>{name} zone</h2>
+      <p>
+        Choose a depth, inspect a resident and record an observation. Species
+        here represent the wider zone, not a live sighting at the cursor.
+      </p>
       <div className="row">
-        {names.map((n, i) => (
+        {zones.map(([n], j) => (
           <button
-            className={i === z ? "active" : ""}
             key={n}
-            onClick={() => move(stops[i])}
+            className={j === z ? "active" : ""}
+            onClick={() => {
+              move(depth[j]);
+              pick(local[j][0]);
+            }}
           >
             {n}
           </button>
@@ -51,35 +128,31 @@ export function Dive({
       </div>
       <div
         className="viewport"
-        style={{ backgroundImage: "url(/art/" + (id ?? 27) + ".webp)" }}
+        style={{ backgroundImage: "url(/art/" + (s?.id ?? 27) + ".webp)" }}
       >
         <div
           style={{
             position: "absolute",
             inset: 0,
             background: lamp
-              ? "radial-gradient(circle at 57% 44%,transparent 14%,#00102285 70%)"
-              : dark
-                ? "#000713f2"
-                : "#00112e40",
+              ? "linear-gradient(transparent 40%,#0010229c)"
+              : z > 1 || night
+                ? "#020916f0"
+                : "#04203780",
           }}
         />
         {snow && <div className="snow flakes" />}
-        {ping && <div className="pulse" />}
-        {!lamp && id === 2 && <div className="lure" />}
-        {!lamp && id === 22 && <div className="photophores">••••••</div>}
-        {ping && (
-          <strong>
-            {s ? "Echo detected · scan to identify" : "No target in this scene"}
-          </strong>
-        )}
+        {!lamp && s?.id === 2 && <div className="lure" />}
+        {!lamp && s?.id === 22 && <div className="photophores">••••••</div>}
+        <strong>{s?.name || "Trench floor"} · Illustration</strong>
         <span>
-          {d.toLocaleString()} m　 ≈ {p.toFixed(1)} atm
+          {d.toLocaleString()} m　≈ {pressure.toFixed(1)} atm
         </span>
       </div>
       <label>
-        Depth · {d.toLocaleString()} m
+        Depth
         <input
+          aria-label="Depth"
           type="range"
           min="0"
           max="11000"
@@ -88,64 +161,98 @@ export function Dive({
         />
       </label>
       <div className="row">
-        <button
-          onClick={() => {
-            N(!night);
-            S(false);
-            P(false);
-          }}
-        >
-          {night ? "Switch to day" : "Switch to night"}
-        </button>
+        {z < 2 && (
+          <button
+            onClick={() => {
+              N(!night);
+              pick(night ? local[z][0] : z === 0 ? 22 : 23);
+            }}
+          >
+            {night ? "Daylight" : "Night dive"}
+          </button>
+        )}
         <button onClick={() => L(!lamp)}>Lamp {lamp ? "on" : "off"}</button>
-        <button onClick={() => P(!ping)}>Sonar</button>
-        <button onClick={() => A(!snow)}>
-          Marine snow {snow ? "on" : "off"}
-        </button>
-        <button className="primary" onClick={() => S(true)}>
-          Scan
+        <button className={snow ? "active" : ""} onClick={() => S(!snow)}>
+          Marine snow
         </button>
       </div>
-      {scan && s ? (
-        <section>
-          <h3>{s.name}</h3>
-          <p>{s.hook}</p>
-          <button onClick={() => select(s.id)}>Open guide</button>
-        </section>
-      ) : (
+      <h3>{title}</h3>
+      <p>{description}</p>
+      <p className="mission">{task}</p>
+      {night && z < 2 && (
         <p>
-          {!s
-            ? "No fish encounter scripted this deep. Return to 7,200 m to investigate the snailfish."
-            : tips[z]}
+          After sunset some lanternfish move closer to the surface. Many animals
+          stay behind, so migration does not empty the twilight zone.
         </p>
       )}
-      <details>
-        <summary>Experiment · Compress a gas bubble</summary>
+      <h3>Residents to investigate</h3>
+      <div className="encounters">
+        {ids.map((i) => (
+          <button key={i} onClick={() => pick(i)} aria-pressed={s?.id === i}>
+            <img src={"/art/" + i + ".webp"} alt="" />
+            {subjects.find((x) => x.id === i)?.name}
+          </button>
+        ))}
+      </div>
+      {s ? (
+        <>
+          <h3>{s.name}</h3>
+          <i>{s.latin}</i>
+          <p>{s.hook}</p>
+          {s.pins.slice(0, 3).map(([, , h, p]) => (
+            <details key={h}>
+              <summary>{h}</summary>
+              <p>{p}</p>
+            </details>
+          ))}
+          <MoreLife key={s.id} s={s} />
+          <div className="row">
+            <button className="primary" onClick={() => select(s.id)}>
+              Full guide
+            </button>
+            <button onClick={() => V(!film)}>
+              {film ? "Close gallery" : "Photos & footage"}
+            </button>
+            <button onClick={() => select(s.id, "model")}>3D viewer</button>
+            <button onClick={() => select(s.id, "records")}>
+              Observations
+            </button>
+            <button onClick={() => select(s.id, "papers")}>Research</button>
+          </div>
+          {film && <FieldMedia s={s} chapter={0} title={name} />}
+        </>
+      ) : (
         <p>
-          Imagine a flexible 1 litre balloon at the surface. At constant
-          temperature its idealized volume here is {(1000 / p).toFixed(2)} mL.
-          Move the depth slider and compare.
+          Below the deepest confirmed fish sightings, look for amphipods. These
+          small crustaceans can gather around sinking carrion.
         </p>
-        <div
-          style={{
-            borderRadius: "50%",
-            width: 100 * Math.cbrt(1 / p),
-            aspectRatio: "1",
-            background: "#84dcef",
-          }}
-        />
-        <p className="sub">
-          Boyle’s law illustration. Real gas behaviour at extreme pressure
-          differs. The bubble shrinks in proportion to its modelled volume.
+      )}
+      <h3>More from this zone</h3>
+      <div className="row">
+        {guests[z]
+          .filter((x) => d <= 8336 || !x.includes("snailfish"))
+          .map((x) => (
+            <button key={x} onClick={() => discover(x)}>
+              {x}
+            </button>
+          ))}
+      </div>
+      <p role="status">{error}</p>
+      <details>
+        <summary>How does pressure change?</summary>
+        <p>
+          A flexible litre of gas would occupy roughly{" "}
+          {(1000 / pressure).toFixed(2)} mL at this pressure under an ideal
+          constant-temperature approximation. Water-rich tissue compresses far
+          less. Actual gas behaviour differs at great depths.
         </p>
       </details>
       <label>
-        Expedition notebook
+        Expedition notebook · {store.status}
         <textarea
-          style={{ minHeight: 105 }}
+          maxLength={38000}
           value={store.read("note:90")}
           onChange={(e) => store.write("note:90", e.target.value)}
-          maxLength={38000}
         />
       </label>
       <button
@@ -155,31 +262,23 @@ export function Dive({
             (
               store.read("note:90") +
               "\n" +
+              name +
+              " · " +
               d +
               " m · " +
-              names[z] +
-              " · " +
-              p.toFixed(1) +
+              pressure.toFixed(1) +
               " atm · " +
-              (scan && s ? s.name : "Observation") +
+              (s?.name || "Trench floor") +
               "\n"
             ).slice(0, 38000),
           )
         }
       >
-        Log conditions
+        Log encounter
       </button>
       <p className="sub">
-        Illustrative encounters across habitats. The sensor estimates pressure.
-        Sonar and lighting are simulated. Depth and the notebook sync with your
-        account.{" "}
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href="https://oceanservice.noaa.gov/facts/pressure.html"
-        >
-          NOAA pressure guide
-        </a>
+        Depth boundaries are approximate. Ocean zonation follows NOAA Ocean
+        Exploration. Pressure and light are simulated.
       </p>
     </div>
   );

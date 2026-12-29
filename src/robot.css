@@ -1,0 +1,118 @@
+svg.merbot {
+  display: block;
+  width: 148px;
+  height: auto;
+  overflow: visible;
+  flex: none;
+  filter: drop-shadow(0 5px 14px #0067da4d);
+}
+.merbot .led {
+  filter: drop-shadow(0 0 4px #239cff);
+}
+.merbot .mer-arm {
+  transform-origin: 178px 145px;
+  transform: rotate(105deg);
+  animation: helloFin 1.95s ease-in-out both;
+}
+.merbot .mer-head {
+  transform-origin: 115px 103px;
+  animation: helloNod 1.8s ease;
+}
+.merbot .mer-tail {
+  transform-origin: 134px 173px;
+  animation: tailFin 3.6s ease-in-out infinite alternate;
+}
+.merbot .mer-eyes {
+  transform-origin: 110px 80px;
+  animation: blinkFin 4s infinite;
+}
+.merbot.speaking .mer-mouth {
+  transform-origin: 110px 91px;
+  animation: chatFin 0.28s infinite alternate;
+}
+.merbot.speaking .mer-tail {
+  animation-duration: 0.85s;
+}
+.merbot.speaking .mer-head {
+  animation: helloNod 1.9s infinite;
+}
+.merbot.thinking .mer-head {
+  animation: ponderFin 1.4s infinite alternate;
+}
+.merbot:hover .led {
+  transform: translateY(-2px);
+}
+@keyframes helloFin {
+  0%,
+  100% {
+    transform: rotate(105deg);
+  }
+  20%,
+  49%,
+  78% {
+    transform: rotate(-8deg);
+  }
+  34%,
+  63% {
+    transform: rotate(21deg);
+  }
+}
+@keyframes tailFin {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes blinkFin {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes helloNod {
+  50% {
+    transform: rotate(-8deg) translateY(3px);
+  }
+}
+@keyframes ponderFin {
+  to {
+    transform: rotate(14deg);
+  }
+}
+@keyframes chatFin {
+  from {
+    transform: scale(0.8, 0.4);
+  }
+  to {
+    transform: scale(1.1, 2.2);
+  }
+}
+button.bot,
+button.bot:hover {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.bot svg.merbot {
+  width: clamp(66px, 8vw, 101px);
+}
+.tutor .merbot {
+  float: left;
+  margin: 0 16px 14px 0;
+  width: clamp(92px, 15vw, 144px);
+}
+.tutor .row {
+  clear: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .merbot * {
+    animation: none !important;
+  }
+}

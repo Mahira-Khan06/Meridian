@@ -7,36 +7,47 @@ const explanations: Record<number, string[]> = {
     "Air moves through the trachea and branches into two lungs beneath the shell. Pink lobes expand on inhalation. Air moves out on exhalation.",
     "Heart",
     "The red heart contracts to move blood. The paired atria receive returning blood and the ventricle pumps it onward. The turtle holds its breath underwater.",
+    "Food passage",
+    "Follow the gold particle from the oesophagus into the stomach and coiled intestine. In adult green turtles, microbes in the hindgut help break down tough plant material. The path compresses hours of digestion into seconds.",
   ],
   1: [
     "Digestion",
     "Food moves up through the mouth into the central stomach. In this medusa, radial canals distribute nutrients toward the edge of the bell.",
     "Bell margin",
     "The ring canal joins the radial canals around the bell. Follow the gold dots from the centre to the rim. Jellyfish have no pumping heart.",
+    "Oral arms",
+    "Trace prey inward along an oral arm to the mouth beneath the bell. Stinging cells help immobilise prey. Food enters the same opening that later releases undigested material.",
   ],
   5: [
     "Filter feeding",
     "Water enters through the open mouth. Watch the blue stream split across paired filter surfaces. Plankton is separated from the flow.",
     "Gills",
     "Water crosses the gills and leaves through five pairs of ventral slits. Dissolved oxygen moves into blood across thin gill surfaces. Rotate underneath.",
+    "Plankton route",
+    "Trace the gold particle toward the oesophagus. Filter lobes redirect suspended food away from the outgoing water. Compare the single food path with the many water paths in Filter feeding.",
   ],
   7: [
     "Gill hearts",
     "Two smaller hearts pump oxygen-poor blood toward the gills. Watch the turquoise paths lead to the paired feathery structures.",
     "Systemic heart",
     "Oxygenated blood returns from both gills to the central heart, which pumps it out to the body. Colours distinguish pathways.",
+    "Jet propulsion",
+    "The mantle cavity fills with water. Muscles contract and drive water out through a narrow funnel. The jet pushes the octopus in the opposite direction. Aiming the funnel changes the direction of travel.",
   ],
 };
 export function useAnatomy(id: number) {
+  const [speed, setSpeed] = useState(1);
   const [inside, I] = useState(false),
     [part, P] = useState(0),
     [paused, S] = useState(false);
   const api = useRef({
     zoom: (v: boolean) => {},
     focus: (j: number) => {},
+    speed: 1,
     part: 0,
     pause: false,
   });
+  api.current.speed = speed;
   api.current.part = part;
   api.current.pause = paused;
   const info = explanations[id];
@@ -259,6 +270,71 @@ export function useAnatomy(id: number) {
         );
       }
     }
+    const start = inner.children.length;
+    const food = 0xc67249;
+    if (id === 0) {
+      oval(0.29, 0, 0.4, 0.17, 0.115, 0.27, food, 2);
+      tube(
+        [
+          [0, 0.12, 1.85],
+          [0, 0, 0.95],
+          [0.29, 0.02, 0.4],
+          [0.2, 0, 0.07],
+          [-0.39, 0, 0.05],
+          [-0.4, 0, -0.21],
+          [0.39, 0, -0.29],
+          [0.32, 0, -0.55],
+          [0, 0, -0.64],
+          [0, 0, -1],
+        ],
+        0.065,
+        food,
+        amber,
+      );
+    } else if (id === 5) {
+      oval(0.11, 0, -0.31, 0.14, 0.1, 0.2, food, 2);
+      tube(
+        [
+          [0, 0, 1],
+          [0.17, 0, 0.55],
+          [0.05, 0, 0.25],
+          [0, 0, 0],
+          [0.11, 0, -0.34],
+        ],
+        0.055,
+        food,
+        amber,
+      );
+    } else if (id === 7) {
+      oval(0, 0.43, 0, 0.35, 0.42, 0.32, teal, 3);
+      tube(
+        [
+          [0, 0.36, 0.12],
+          [0.19, 0.15, 0.23],
+          [0.36, 0.04, 0.35],
+          [0.51, -0.05, 0.44],
+          [0.88, -0.32, 0.65],
+        ],
+        0.064,
+        teal,
+        cyan,
+      );
+    } else {
+      for (const k of [-1, 1])
+        tube(
+          [
+            [k * 0.35, -0.67, 0],
+            [k * 0.22, -0.42, 0],
+            [0, -0.14, 0],
+            [0, 0.22, 0],
+            [0, 0.66, 0],
+          ],
+          0.048,
+          food,
+          amber,
+        );
+      oval(0, 0.68, 0, 0.27, 0.1, 0.26, food);
+    }
     const cam = controls.object;
     const initial = cam.position.clone();
     controls.minDistance = 1.65;
@@ -282,8 +358,12 @@ export function useAnatomy(id: number) {
     }
     function tick(now: number) {
       if (!shown) return;
-      if (!api.current.pause) time += Math.min(60, now - last) / 1000;
+      if (!api.current.pause)
+        time += (api.current.speed * Math.min(60, now - last)) / 1000;
       last = now;
+      inner.children.forEach(
+        (m, i) => (m.visible = i >= start === (api.current.part === 2)),
+      );
       anim.forEach((fn) => fn(time));
       draw();
       frame = requestAnimationFrame(tick);
@@ -302,7 +382,7 @@ export function useAnatomy(id: number) {
     }
     inner.visible = false;
     api.current.focus = (j) => {
-      if (!j) {
+      if (j !== 1) {
         api.current.zoom(true);
         return;
       }
@@ -354,7 +434,7 @@ export function useAnatomy(id: number) {
       {inside ? (
         <>
           <div className="row">
-            {[0, 1].map((j) => (
+            {[0, 1, 2].map((j) => (
               <button
                 key={j}
                 className={part === j ? "active" : ""}
@@ -368,9 +448,19 @@ export function useAnatomy(id: number) {
             ))}
           </div>
           <p>{info[2 * part + 1]}</p>
+          <label>
+            Motion · {speed}×{" "}
+            <input
+              type="range"
+              min=".25"
+              max="2"
+              step=".25"
+              value={speed}
+              onChange={(e) => setSpeed(+e.target.value)}
+            />
+          </label>
           <p className="sub">
-            Schematic cutaway · motions and timing simplified. Multiple
-            processes shown together.
+            Schematic cutaway · motions and timing simplified.
           </p>
         </>
       ) : (

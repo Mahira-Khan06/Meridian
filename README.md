@@ -23,7 +23,7 @@ After editing, stop the previous process and run `npm run dev` to rebuild and la
 
 ## Online catalogue
 
-Search for **Glaucus atlanticus** on the home page. Select the Wikipedia result and sign in. Choose Habitat in the chapter menu, add a note and bookmark the species. Reopen it under Saved discoveries. The 18 featured subjects are starting points. Online results use English Wikipedia and can include general or non-marine topics. Check titles and sources.
+Search for **Glaucus atlanticus** on the home page. Select the Wikipedia result and sign in. Choose Habitat in the chapter menu, add a note and bookmark the species. Reopen it under Saved discoveries. The 18 featured subjects are starting points. Online results use a marine relevance filter on English Wikipedia titles, descriptions and introductory text. It may miss relevant articles or admit unrelated matches. Try the scientific name.
 
 Meridian retrieves articles by page ID and builds chapter menus from section headings. The server caches up to 100 responses for 30 minutes in memory. The browser keeps opened guides in memory for the current session. Saved accounts retain the page ID, label, short description and thumbnail URL for visited guides, alongside bookmarks, notes and reading progress. Full online articles, model assets and videos are not copied into the study database. New online guides require network access.
 
@@ -33,9 +33,13 @@ Open **Explore further** at the end of a guide. WoRMS checks exact names, so sci
 
 Choose a category or search the home page. Sign in to study and save your work. Four interactive models cover the green sea turtle, giant manta ray, jellyfish and common octopus.
 
-Open **Ocean Lab** to compare underwater colour, oxygen use and echolocation. Select **Begin descent** to explore five depth zones. Try the light, sonar and pressure controls and log an encounter. Return via **Resume dive**. Environmental values and encounters are illustrative simulations.
+Ocean Lab includes comparative anatomy, moon jelly life stages, a kelp forest food web, reef stress, bioluminescence and turtle migration. Use the station tabs for footage, papers, spoken guidance and notes. The simulations illustrate mechanisms. They do not forecast real populations or reef health.
 
-Models are simplified, local Three.js constructions. The controls demonstrate concepts without simulating measured physics. For software rendering or older devices, use the illustrated field notes if WebGL is unavailable.
+Migration replays eight selected tracks from Himpson et al., PLOS ONE [supporting dataset](https://doi.org/10.1371/journal.pone.0351541.s001), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Positions were subsampled and rounded. Land outlines derive from Natural Earth.
+
+In Expedition, select a zone and resident, change depth and lighting, log encounters and open a guide. Return with Resume expedition. The encounter list illustrates habitats. Use Observations to request actual OBIS occurrence records.
+
+The 3D filter offers four schematic Three.js cutaways with three processes per animal and adjustable speed. It also searches Sketchfab for community models. These can be static or stylised and do not receive automatic organ layers.
 
 ## Upgrading from an earlier Meridian or Marine Atlas
 
@@ -75,7 +79,7 @@ Copy .env.example to .env only if you need custom settings. Keep all private key
 | GOOGLE_APPLICATION_CREDENTIALS | Absolute path to a private Firebase Admin service-account JSON outside the repo or use application default credentials. |
 | YOUTUBE_API_KEY | Optional YouTube Data API v3 search. Keep server-side and limit quota before hosting. |
 | MERIDIAN_AGENT | Identify your deployment with a contact address for external API requests. |
-| OPENAI_API_KEY and OPENAI_MODEL | Optional server-side Responses API. Only the question and the public subject guide are sent. Real requests can incur charges. No private study notes are passed. Configure provider budget limits before inviting users. |
+| OPENAI_API_KEY and OPENAI_MODEL | Optional server-side Responses API. The request can include the visible research passage, lab topic or public guide and your question. Real requests can incur charges. No private study notes are passed. Configure provider budget limits before inviting users. |
 | MEDIA_BASE | Optional HTTPS public CDN path without trailing slash. Upload the contents of public/art under this path to R2 or another object store. The login image is bundled. No upload credentials are needed by browsers. |
 
 For Firebase enable email/password and Google providers and authorize the host in Firebase Authentication. Verify email before login. Use a fresh database when changing identity providers. The server does not link accounts by email automatically. Both modes issue a 30-day application cookie. Provider revocation does not immediately revoke an existing application session. Invalidate the corresponding sessions in the database when needed.
@@ -88,6 +92,10 @@ For cross-device access run the same app server at an HTTPS origin accessible to
 | --- | --- |
 | src/Home.tsx | Public home page, filters and categories |
 | src/Dive.tsx | Ocean expedition and observation log |
+| src/Lab.tsx and src/tracks.ts | Ocean Lab and recorded turtle positions |
+| src/Anatomy.tsx | Animated internal processes |
+| src/Research.tsx and server/research.ts | Europe PMC search and notebook |
+| src/Explore.tsx and server/ocean.ts | Model viewer, field records and online sources |
 | src/Gallery.tsx | Three additional Three.js lessons |
 | src/main.tsx | Marine navigation, account settings and scene controls |
 | src/Login.tsx | Local and optional Firebase sign-in |
@@ -104,6 +112,15 @@ For cross-device access run the same app server at an HTTPS origin accessible to
 
 ## Scope
 
-This first release is a working learning app, not a global scientific catalog. The turtle has nine chapters. Other subjects have short illustrated field notes. The featured guides are bundled with the build. Other articles load on demand. Scientific sources are linked from each entry. The bundled animal scenes are AI illustrations, not evidence of exact morphology, lighting or habitat. The turtle model, habitat route and depth controls are educational simplifications. The other subjects are shorter introductions. There is no automatic paper ingestion, vector search, global species database or live satellite feed. The voice guide uses browser speech and a passage matcher by default. Firebase, external PostgreSQL, remote storage and paid model calls require your configuration and separate testing.
+Featured illustrations and introductory lessons are bundled alongside the track data. The illustrations are AI-generated and approximate. Further reading, papers, field observations, video and community models load on demand. Results depend on upstream availability. The default tutor uses browser speech and passage matching.
 
 Before a public deployment, review abuse prevention, accessible alternatives, feedback and moderation, licensing, content accuracy, account deletion, monitoring and recovery requirements. Use a shared rate limiter before scaling to multiple server instances.
+
+## Research notebook and animated guide
+
+Choose Research and search a marine subject. Europe PMC supplies CC BY records matching the title or abstract and marine terms. The reader displays the abstract first, then the main text when the XML and licence can be verified. It skips figures, tables and reference lists. For complex layouts or equations consult the publication identified by the DOI. Use the section selector, page buttons or a horizontal swipe. Signed-in accounts keep a page number and private notes per paper. Look up the paper again to reopen it. Queries go to Europe PMC, and results are cached on this server for 30 minutes.
+
+Read aloud uses browser speech when available. Signed-in readers can choose Explain page when OPENAI_API_KEY is set. This sends the visible passage and its paper ID to the model, excluding notebook entries. Reduced motion preferences disable animations.
+
+For Render use Node 24, build command `npm ci --include=dev && npm run build`, start command `npm start`, and keep the existing production environment variables and PostgreSQL database.
+For the existing Render service set PUBLIC_ORIGIN to https://meridian-ujce.onrender.com if that is still the address in your browser. Keep your existing DATABASE_URL. Use HOST=0.0.0.0 and allow Render to assign PORT.

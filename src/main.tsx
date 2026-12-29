@@ -1,9 +1,10 @@
+import { Viewer, Evidence, Film, Observations } from "./Explore";
+import { Robot } from "./Robot";
 import { Lab } from "./Lab";
 import { restore, remember, useArticle, picture } from "./Online";
 import { Dive } from "./Dive";
 import { Home, models } from "./Home";
 
-const Gallery = lazy(() => import("./Gallery"));
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -29,7 +30,7 @@ import Login, { Logo } from "./Login";
 import { Library, Guide, Notes, Tutor, Sources } from "./Study";
 import "./style.css";
 import "./home.css";
-const Model = lazy(() => import("./Model"));
+
 const find = (n: number) => subjects.find((s) => s.id === n) || subjects[0];
 function Account({ store }: { store: Store }) {
   const [msg, M] = useState("");
@@ -90,10 +91,12 @@ function Atlas({
   store,
   config,
   target,
+  start3d,
 }: {
   store: Store;
   config: any;
   target?: number;
+  start3d?: boolean;
 }) {
   useSync(store);
   const [home, setHome] = useState(target === undefined || target === 99),
@@ -107,7 +110,13 @@ function Atlas({
 
   const [id, ID] = useState(find(target ?? +store.read("last")).id),
     [panel, P] = useState(
-      target === 99 ? "dive" : target && target >= 1001 ? "guide" : "",
+      target === 99
+        ? "dive"
+        : start3d
+          ? "model"
+          : target && target >= 1001
+            ? "guide"
+            : "",
     ),
     [pin, H] = useState(-1),
     [level, L] = useState(40),
@@ -130,12 +139,12 @@ function Atlas({
     P(p);
     H(-1);
   };
-  const select = (n: number) => {
+  const select = (n: number, asModel = false) => {
     setHome(false);
     window.scrollTo(0, 0);
     ID(n);
     L(40);
-    open(n >= 1001 ? "guide" : "");
+    open(asModel ? "model" : n >= 1001 ? "guide" : "");
     remember(store, n);
     store.write("last", String(n));
   };
@@ -169,6 +178,7 @@ function Atlas({
     >
       {home ? (
         <Home
+          ai={config.ai}
           store={store}
           go={select}
           open={open}
@@ -251,12 +261,15 @@ function Atlas({
                       : "Field guide"}
                   </button>
                   <button onClick={() => open("lab")}>Lab</button>
-                  {models.includes(id) && (
-                    <button title="3D anatomy" onClick={() => open("model")}>
+                  {
+                    <button
+                      title="3D anatomy and community models"
+                      onClick={() => open("model")}
+                    >
                       <Box />
                       3D
                     </button>
-                  )}
+                  }
                   <button
                     title={saved ? "Remove bookmark" : "Bookmark"}
                     onClick={() => store.write(star, saved ? "0" : "1")}
@@ -287,7 +300,7 @@ function Atlas({
               title="Talk to the guide"
               onClick={() => open("tutor")}
             >
-              <span />
+              <Robot />
             </button>
             <span>Ask guide</span>
           </aside>
@@ -301,8 +314,8 @@ function Atlas({
                 <Check />
                 {store.status}
               </button>
-              <button className="link" onClick={() => open("sources")}>
-                Sources
+              <button className="link" onClick={() => open("papers")}>
+                Research
               </button>
               <button
                 title="Toggle motion"
@@ -327,15 +340,15 @@ function Atlas({
             <X />
           </button>
           {panel === "lab" ? (
-            <Lab />
+            <Lab store={store} ai={config.ai} />
           ) : loading && (panel === "guide" || panel === "tutor") ? (
             loading
           ) : panel === "dive" ? (
             <Dive
               store={store}
-              select={(n) => {
+              select={(n, view) => {
                 select(n);
-                P("guide");
+                P(view || "guide");
               }}
             />
           ) : panel === "guide" ? (
@@ -349,12 +362,30 @@ function Atlas({
           ) : panel === "tutor" ? (
             <Tutor {...props} />
           ) : panel === "model" ? (
-            <Suspense fallback="Loading model…">
-              {id === 0 ? <Model /> : <Gallery s={s} />}
-            </Suspense>
+            <Viewer key={id} s={s} />
+          ) : panel === "papers" ? (
+            <Evidence key={id} s={s} store={store} ai={config.ai} />
+          ) : panel === "film" ? (
+            <Film key={id} s={s} />
+          ) : panel === "records" ? (
+            <Observations key={id} s={s} />
           ) : panel === "sources" ? (
-            <Sources s={s} />
+            <Evidence key={id} s={s} store={store} ai={config.ai} />
           ) : null}
+          {[
+            "model",
+            "papers",
+            "records",
+            "film",
+            "sources",
+            "tutor",
+            "notes",
+          ].includes(panel) && (
+            <div className="row related">
+              <button onClick={() => open("guide")}>Back to guide</button>
+              <button onClick={() => open("dive")}>Resume expedition</button>
+            </div>
+          )}
         </div>
       </dialog>
     </div>
@@ -362,6 +393,7 @@ function Atlas({
 }
 function App() {
   const [target, choose] = useState<number>();
+  const [start3d, view] = useState(false);
   const [login, setLogin] = useState(false);
   const [cfg, C] = useState<any>(),
     [store, S] = useState<Store>(),
@@ -386,7 +418,7 @@ function App() {
     })().catch(() => E(true));
   }, []);
   return store && cfg ? (
-    <Atlas config={cfg} store={store} target={target} />
+    <Atlas config={cfg} store={store} target={target} start3d={start3d} />
   ) : cfg ? (
     login ? (
       <>
@@ -400,12 +432,14 @@ function App() {
       </>
     ) : (
       <Home
-        go={(n) => {
+        go={(n, m) => {
+          view(!!m);
           choose(n);
           setLogin(true);
           window.scrollTo(0, 0);
         }}
         open={() => {
+          view(false);
           choose(undefined);
           setLogin(true);
           window.scrollTo(0, 0);

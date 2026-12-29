@@ -4,7 +4,7 @@ where node >nul 2>nul
 if errorlevel 1 goto missing
 node -e "if (Number(process.versions.node.split('.')[0]) < 24) process.exit(1)"
 if errorlevel 1 goto missing
-if not exist node_modules\.package-lock.json call npm ci
+if not exist node_modules\.package-lock.json call npm ci --include=dev
 if errorlevel 1 goto failed
 call npm run build
 if errorlevel 1 goto failed
