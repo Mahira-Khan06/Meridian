@@ -16,7 +16,11 @@
 
 ## Overview
 
-Meridian brings species data, scientific literature, 3D anatomy and personal study notes into one application. It aggregates external scientific sources on demand, so the catalogue grows without maintaining a large local dataset.
+Meridian is a full-stack web application that makes marine science easier to explore and study. Information on a single species is usually scattered across encyclopedias, taxonomy databases, research journals and video platforms. Meridian brings these together in one workspace, built for students, marine biology enthusiasts and independent researchers.
+
+A user can search for an organism, examine its anatomy through interactive 3D models, read related research papers, ask an AI companion to explain difficult passages and save notes along the way, without leaving the application.
+
+Under the hood, a React and TypeScript client communicates with an Express REST API backed by PostgreSQL. External scientific data is retrieved on demand and cached on the server, while user accounts, notes and reading progress are stored persistently. Unsaved drafts are kept locally and synchronised later, with concurrency control to prevent one edit from overwriting another.
 
 ## Features
 
