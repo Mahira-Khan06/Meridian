@@ -1,126 +1,76 @@
-# Meridian
+<div align="center">
 
-A marine study reader with photographic profiles, interactive anatomy, research papers and a private notebook.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:021B33,50:03577A,100:2EC4B6&height=200&section=header&text=MERIDIAN&fontSize=60&fontColor=E0FBFC&fontAlignY=38" alt="Meridian" width="100%" />
 
-## Start in Windows
+**A full-stack platform for visual, research-driven marine science learning**
 
-1. Install **Node.js 24 LTS** with npm. Extract the entire ZIP into a writable local directory. Use a short local path outside OneDrive.
-2. Double-click **START-WINDOWS.cmd**. The first install requires internet access. Keep the terminal open.
-3. Once Meridian is listening, open **http://localhost:3000**. Select **Sign in**, then **New here? Create account**. Local mode requires an email-shaped identifier and a password of at least ten characters. Use a unique test password. Local mode sends no mail.
-4. Always return to the same address for unsynced drafts. Close the server with Ctrl+C. Reuse this extracted folder on future launches.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-2EC4B6?style=for-the-badge)](https://meridian-ujce.onrender.com/)
 
-## Terminal setup
+![React](https://img.shields.io/badge/React-03577A?style=flat-square&logo=react&logoColor=E0FBFC)
+![TypeScript](https://img.shields.io/badge/TypeScript-046E8F?style=flat-square&logo=typescript&logoColor=E0FBFC)
+![Three.js](https://img.shields.io/badge/Three.js-021B33?style=flat-square&logo=threedotjs&logoColor=E0FBFC)
+![Node.js](https://img.shields.io/badge/Node.js-0A7E8C?style=flat-square&logo=nodedotjs&logoColor=E0FBFC)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-023E5C?style=flat-square&logo=postgresql&logoColor=E0FBFC)
 
-Run these in the directory containing package.json on Windows, Linux or macOS.
+</div>
 
-```sh
-npm ci
-npm run build
-npm start
+## Overview
+
+Meridian brings species data, scientific literature, 3D anatomy and personal study notes into one application. It aggregates external scientific sources on demand, so the catalogue grows without maintaining a large local dataset.
+
+## Features
+
+| Feature | Description |
+|---|---|
+| Species search | Common and scientific name lookup with taxonomy and occurrence records |
+| 3D anatomy | Procedurally built Three.js models with animated biological processes |
+| Research reader | Europe PMC papers in a paginated view with notes and narration |
+| AI companion | Contextual explanations by text or voice |
+| Study workspace | Bookmarks, autosaved drafts, revision history and cross-device sync |
+
+## Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React, TypeScript, Vite, Three.js, IndexedDB, Web Speech API |
+| Backend | Node.js 24, Express, TypeScript |
+| Database | PostgreSQL (Neon), PGlite for local development |
+| APIs | OpenAI, Europe PMC, WoRMS, OBIS, Wikipedia, Sketchfab, YouTube |
+| Deployment | Render |
+
+## Architecture
+
+```mermaid
+%%{init: {'theme':'base','themeVariables':{'primaryColor':'#03577A','primaryTextColor':'#E0FBFC','primaryBorderColor':'#2EC4B6','lineColor':'#2EC4B6'}}}%%
+flowchart LR
+    F[React client] <--> I[(IndexedDB)]
+    F --> A[Express REST API]
+    A --> P[(PostgreSQL)]
+    A --> E[Scientific, media<br/>and AI APIs]
 ```
 
-After editing, stop the previous process and run `npm run dev` to rebuild and launch. This command does a one-time build. Run `npm run check` to typecheck, build and run the isolated API tests. On PowerShell use npm.cmd if your execution policy prevents npm.ps1. The server serves both the React bundle and API. Opening index.html directly will not run the app.
+## Engineering Highlights
 
-## Online catalogue
+- Optimistic concurrency control to prevent conflicting note updates
+- Local draft persistence with IndexedDB and server synchronisation
+- Server-side caching and lazy loading of resource-heavy components
+- Session authentication with HTTP-only cookies, rate limiting and input validation
 
-Search for **Glaucus atlanticus** on the home page. Select the Wikipedia result and sign in. Choose Habitat in the chapter menu, add a note and bookmark the species. Reopen it under Saved discoveries. The 18 featured subjects are starting points. Online results use a marine relevance filter on English Wikipedia titles, descriptions and introductory text. It may miss relevant articles or admit unrelated matches. Try the scientific name.
+## Getting Started
 
-Meridian retrieves articles by page ID and builds chapter menus from section headings. The server caches up to 100 responses for 30 minutes in memory. The browser keeps opened guides in memory for the current session. Saved accounts retain the page ID, label, short description and thumbnail URL for visited guides, alongside bookmarks, notes and reading progress. Full online articles, model assets and videos are not copied into the study database. New online guides require network access.
+```bash
+git clone <repository-url>
+cd meridian
+npm install
+npm run dev
+```
 
-Open **Explore further** at the end of a guide. WoRMS checks exact names, so scientific names work best. Community models come from Sketchfab and may be stylised or unavailable for embedding. Video lessons embed selected YouTube videos. An optional server-side YOUTUBE_API_KEY supplements the selection with live results. Wikimedia footage runs independently when available. External searches send the search term to the selected service. Embedded media contacts the third-party host. Source coverage, rate limits and network restrictions can affect availability.
+Set `DATABASE_URL` and `OPENAI_API_KEY` in `.env`. `YOUTUBE_API_KEY` is optional.
 
-## Explore Meridian
+<div align="center">
 
-Choose a category or search the home page. Sign in to study and save your work. Four interactive models cover the green sea turtle, giant manta ray, jellyfish and common octopus.
+Built by **Mahira Khan**
 
-Endangered Species contains four collections of three profiles each. Endangered uses US Endangered Species Act listings. Rare describes encounter frequency or limited observation. Depth of Ocean focuses on evidence gaps.
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2EC4B6,50:03577A,100:021B33&height=100&section=footer" alt="" width="100%" />
 
-Explore the deep follows ten organisms across five zones. Depths are illustrative points in a range. The reader saves the last species and keeps previous expedition notes. Images are requested from Wikimedia on demand and cached in memory for one day. Open the image credit for authorship and licensing.
-
-Further reading loads a matching Wikipedia article inside the reader. The Research notebook provides separate access to open-access papers.
-
-The 3D filter offers four schematic Three.js cutaways with three processes per animal and adjustable speed. It also searches Sketchfab for community models. These can be static or stylised and do not receive automatic organ layers.
-
-## Upgrading from an earlier Meridian or Marine Atlas
-
-Stop the previous server with Ctrl+C before starting Meridian. Extract this release separately. To retain existing local accounts and notes, first back up the old data folder with the server stopped, then copy the entire data folder into the new project root before starting it. The two versions use the same local database layout. Never run both against one folder. Retain the old directory until you confirm your notes are present.
-
-## Try the first lesson
-Choose Common octopus.
-Choose Green sea turtle.
-
-- Open 3D. Scroll or pinch closer, or choose Explore inside. Pause the motion, select an organ to change the viewing angle, then drag to rotate. The turtle, octopus, manta and jellyfish show selected processes in simplified schematic form. Organ locations and movements are simplified.
-- Read a chapter and browse the accompanying photographs. Choose Watch footage when available. Media comes from Wikipedia and Wikimedia Commons on demand. Credits and licences are linked beneath each item.
-- Highlight a passage with your cursor and press the highlighter. Open the notebook icon to write notes and inspect previous versions. A chapter is marked read when you move forward. The last chapter has a completion button. The selected chapter is remembered, not the exact pixel on the page.
-- Open Field guide and choose a section from In-depth reading. Wikipedia text loads on demand for the current topic. The browser sends the article title to Wikipedia. Retrieved text stays in memory until reload. A request limit or connection issue may temporarily prevent loading. Retry later or read the bundled chapters.
-- The guide searches Meridian profiles and Wikipedia across topics. Search terms are sent to Wikipedia. Without OpenAI, results are ranked source passages. With OPENAI_API_KEY the server can explain the material and answer wider marine questions. Browser speech features depend on device support.
-- Account settings include export, draft comparison and sign out. Export is a readable JSON snapshot of the current study records. It does not include credentials or a full database backup.
-
-- Browse the 18 marine subjects or return to saved discoveries from the homepage.
-
-The default Express server runs a single embedded PostgreSQL database with PGlite under **data/atlas**. It needs no cloud accounts. Never put this folder in Git or a public directory. Do not delete it when updating. Shut down the server before backing up the entire data directory or copying it to another computer. Use one server process per data directory. Local mode has no self-service password recovery.
-
-Notes are queued in an account-specific IndexedDB record as you type. A short idle interval triggers a revision-checked save. If the network fails while the editor is open, keep typing. Reconnect, or reopen the same browser profile and sign into the same account once the server is reachable. Check for **Saved** before switching devices. A server connection is needed to open the app. Clearing browser data, closing before the first local write, private browsing or device loss can destroy pending edits. Local drafts are not encrypted at rest. Use one editing tab per browser profile.
-
-If two devices edit one note, the second save prompts **Compare drafts** in account settings. Copy any passages you need from both versions before selecting one. The last 20 synced note versions are retained per subject. Bookmarks and reading positions use the last successful write. There is no live collaborative editor. Reload to see changes from another device.
-
-## Hosted configuration
-
-Copy .env.example to .env only if you need custom settings. Keep all private keys outside the project. Never prefix secrets with VITE_. Restart after changing configuration.
-
-| Variable | Purpose |
-| --- | --- |
-| DATABASE_URL | A PostgreSQL connection string, including Neon. Use TLS with certificate verification and a dedicated database user allowed to create tables. The tables are created at startup. An external database starts empty. Local accounts are not migrated automatically. |
-| NODE_ENV | Set to production behind HTTPS. Production requires DATABASE_URL and uses secure cookies. |
-| HOST and PORT | Defaults are 127.0.0.1 and 3000. A hosting service usually requires 0.0.0.0 and its assigned port. |
-| PUBLIC_ORIGIN | Exact browser origin including scheme, without a trailing slash. Set this to the real HTTPS origin behind a proxy. |
-| TRUST_PROXY | Set to 1 only behind one trusted reverse proxy that overwrites forwarded headers. |
-| FIREBASE_WEB_CONFIG | Optional single-line JSON with public apiKey, authDomain, projectId and appId. Enables Firebase instead of local sign-in. |
-| GOOGLE_APPLICATION_CREDENTIALS | Absolute path to a private Firebase Admin service-account JSON outside the repo or use application default credentials. |
-| YOUTUBE_API_KEY | Optional YouTube Data API v3 search. Keep server-side and limit quota before hosting. |
-| MERIDIAN_AGENT | Identify your deployment with a contact address for external API requests. |
-| OPENAI_API_KEY and OPENAI_MODEL | Optional server-side Responses API. The request can include the visible research passage, retrieved sources or public guide and your question. Real requests can incur charges. No private study notes are passed. Configure provider budget limits before inviting users. |
-| MEDIA_BASE | Optional HTTPS public CDN path without trailing slash. Upload the contents of public/art under this path to R2 or another object store. The login image is bundled. No upload credentials are needed by browsers. |
-
-For Firebase enable email/password and Google providers and authorize the host in Firebase Authentication. Verify email before login. Use a fresh database when changing identity providers. The server does not link accounts by email automatically. Both modes issue a 30-day application cookie. Provider revocation does not immediately revoke an existing application session. Invalidate the corresponding sessions in the database when needed.
-
-For cross-device access run the same app server at an HTTPS origin accessible to both devices. Setting DATABASE_URL alone does not publish the site. Use a paid plan with backups for important data. Schedule independent encrypted database exports and test restores. Keep the scientific catalog and original art under version control. Confirm hosting, provider privacy and content licensing before a public launch.
-
-## Project map
-
-| Path | Responsibility |
-| --- | --- |
-| src/Home.tsx | Public home page, filters and categories |
-| src/Species.tsx and src/profiles.ts | Depth study and conservation collections |
-| server/teacher.ts | Marine question matching and source ranking |
-| src/Anatomy.tsx | Animated internal processes |
-| src/Research.tsx and server/research.ts | Europe PMC search and notebook |
-| src/Explore.tsx and server/ocean.ts | Model viewer, field records and online sources |
-| src/Gallery.tsx | Three additional Three.js lessons |
-| src/main.tsx | Marine navigation, account settings and scene controls |
-| src/Login.tsx | Local and optional Firebase sign-in |
-| src/Study.tsx | Reader, notebook, tutor and search |
-| src/subjects.ts and src/turtle.ts | Curated lessons, references and marker coordinates |
-| src/Model.tsx | Lazy-loaded Three.js model |
-| src/FieldMedia.tsx and src/Life.tsx | Interactive explanations |
-| src/sync.ts | Local drafts, queue, conflicts and reconnect |
-| server/auth.ts | Identity checks, password hashing and session cookies |
-| server/db.ts | Embedded and hosted PostgreSQL adapters |
-| server/index.ts | API, saved versions and optional AI |
-| tests/api.test.mjs | Local authorization and persistence checks |
-| public/art | Locally served WebP illustrations |
-
-## Scope
-
-Featured illustrations and introductory lessons are bundled. The older field guide illustrations are AI-generated and approximate. Further reading, papers, field observations, video and community models load on demand. Results depend on upstream availability. 
-
-Before a public deployment, review abuse prevention, accessible alternatives, feedback and moderation, licensing, content accuracy, account deletion, monitoring and recovery requirements. Use a shared rate limiter before scaling to multiple server instances.
-
-## Research notebook and animated guide
-
-Choose Research and search a marine subject. Europe PMC supplies CC BY records matching the title or abstract and marine terms. The reader displays the abstract first, then the main text when the XML and licence can be verified. It skips figures, tables and reference lists. For complex layouts or equations consult the publication identified by the DOI. Use the section selector, page buttons or a horizontal swipe. Signed-in accounts keep a page number and private notes per paper. Look up the paper again to reopen it. Queries go to Europe PMC, and results are cached on this server for 30 minutes.
-
-Read aloud uses browser speech when available. Signed-in readers can choose Explain page when OPENAI_API_KEY is set. This sends the visible passage and its paper ID to the model, excluding notebook entries. Reduced motion preferences disable animations.
-
-For Render use Node 24, build command `npm ci --include=dev && npm run build`, start command `npm start`, and keep the existing production environment variables and PostgreSQL database.
-For the existing Render service set PUBLIC_ORIGIN to https://meridian-ujce.onrender.com if that is still the address in your browser. Keep your existing DATABASE_URL. Use HOST=0.0.0.0 and allow Render to assign PORT.
+</div>
