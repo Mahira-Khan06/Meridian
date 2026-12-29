@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:021B33,50:03577A,100:2EC4B6&height=200&section=header&text=MERIDIAN&fontSize=60&fontColor=E0FBFC&fontAlignY=38" alt="Meridian" width="100%" />
+<img src="banner.svg" alt="Meridian" width="100%" />
 
 **A full-stack platform for visual, research-driven marine science learning**
 
@@ -70,7 +70,5 @@ Set `DATABASE_URL` and `OPENAI_API_KEY` in `.env`. `YOUTUBE_API_KEY` is optional
 <div align="center">
 
 Built by **Mahira Khan**
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2EC4B6,50:03577A,100:021B33&height=100&section=footer" alt="" width="100%" />
 
 </div>
