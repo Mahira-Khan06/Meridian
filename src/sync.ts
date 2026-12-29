@@ -10,7 +10,7 @@ export async function api(
     headers: { "Content-Type": "application/json", "X-Atlas": "1" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(
-      path.startsWith("ocean/paper?") ? 60000 : 30000,
+      path.startsWith("ocean/paper?") || path === "ask" ? 60000 : 30000,
     ),
   });
   const data = await r.json();

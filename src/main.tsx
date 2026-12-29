@@ -1,8 +1,8 @@
 import { Viewer, Evidence, Film, Observations } from "./Explore";
 import { Robot } from "./Robot";
-import { Lab } from "./Lab";
+import { Species } from "./Species";
 import { restore, remember, useArticle, picture } from "./Online";
-import { Dive } from "./Dive";
+
 import { Home, models } from "./Home";
 
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
@@ -209,15 +209,14 @@ function Atlas({
             ))}
           </div>
           <div className="shade" />
-          <div className="snow" />
           <header>
             <button className="link" aria-label="Home" onClick={() => back()}>
               <Logo />
             </button>
             <nav>
               <button onClick={() => back(1)}>Explore</button>
-              <button onClick={() => open("lab")}>Ocean Lab</button>
-              <button onClick={() => open("dive")}>Expedition</button>
+              <button onClick={() => open("lab")}>Endangered Species</button>
+              <button onClick={() => open("dive")}>Depth study</button>
             </nav>
             <div className="row tools">
               <button title="Explore library" onClick={() => open("library")}>
@@ -260,7 +259,7 @@ function Atlas({
                       ? "Resume guide"
                       : "Field guide"}
                   </button>
-                  <button onClick={() => open("lab")}>Lab</button>
+
                   {
                     <button
                       title="3D anatomy and community models"
@@ -307,7 +306,7 @@ function Atlas({
           <footer>
             <div className="row stops">
               <button onClick={() => open("library")}>Library</button>
-              <button onClick={() => open("dive")}>Resume dive</button>
+              <button onClick={() => open("dive")}>Resume depth study</button>
             </div>{" "}
             <div className="footmenu">
               <button className="link" onClick={() => open("account")}>
@@ -340,17 +339,11 @@ function Atlas({
             <X />
           </button>
           {panel === "lab" ? (
-            <Lab store={store} ai={config.ai} />
+            <Species store={store} />
           ) : loading && (panel === "guide" || panel === "tutor") ? (
             loading
           ) : panel === "dive" ? (
-            <Dive
-              store={store}
-              select={(n, view) => {
-                select(n);
-                P(view || "guide");
-              }}
-            />
+            <Species deep store={store} />
           ) : panel === "guide" ? (
             <Guide {...props} />
           ) : panel === "library" ? (
@@ -383,7 +376,7 @@ function Atlas({
           ].includes(panel) && (
             <div className="row related">
               <button onClick={() => open("guide")}>Back to guide</button>
-              <button onClick={() => open("dive")}>Resume expedition</button>
+              <button onClick={() => open("dive")}>Resume depth study</button>
             </div>
           )}
         </div>

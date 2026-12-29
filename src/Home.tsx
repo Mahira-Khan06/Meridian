@@ -1,5 +1,5 @@
 import { Research } from "./Research";
-import { Lab } from "./Lab";
+import { Species } from "./Species";
 import { Catalogue3D, OnlineSearch, picture } from "./Online";
 import { useState } from "react";
 import { Logo } from "./Login";
@@ -123,9 +123,9 @@ export function Home({
           >
             Explore
           </button>
-          <button onClick={() => change("Field guides")}>Field Guides</button>
-          <button onClick={() => (store ? open("lab") : change("Ocean Lab"))}>
-            Ocean Lab
+          <button onClick={() => change("3D Models", "3D")}>3D Models</button>
+          <button onClick={() => change("Endangered Species")}>
+            Endangered Species
           </button>
           <button onClick={() => change("Research")}>Research</button>
         </div>
@@ -159,8 +159,8 @@ export function Home({
             <button className="primary" onClick={() => change(groups[0])}>
               Explore marine life
             </button>
-            <button onClick={() => change("Field guides")}>
-              Browse field guides
+            <button onClick={() => change("3D Models", "3D")}>
+              Browse 3D models
             </button>
           </div>
         </div>
@@ -189,9 +189,11 @@ export function Home({
           <Research q={q} search={Q} store={store} ai={ai} />
         ) : page || q ? (
           <>
-            <h2>{q ? "Search results" : page}</h2>
-            {page === "Ocean Lab" && !q ? (
-              <Lab />
+            {(page !== "Endangered Species" || q) && (
+              <h2>{q ? "Search results" : page}</h2>
+            )}
+            {page === "Endangered Species" && !q ? (
+              <Species store={store} />
             ) : (
               <>
                 <div className="row">
@@ -217,7 +219,7 @@ export function Home({
                 {mode === "3D" && !q && <Catalogue3D />}
               </>
             )}
-            {!list.length && !q && page !== "Ocean Lab" && (
+            {!list.length && !q && page !== "Endangered Species" && (
               <p>No matching entries.</p>
             )}
             {(mode === "All" || mode === "3D") && (
@@ -249,7 +251,7 @@ export function Home({
                 View all species
               </button>
             </div>
-            {cards([0, 5, 7, 11])}
+            {cards([7, 5, 6, 11])}
             <div className="twins">
               <div className="deep">
                 <h2>Explore the deep</h2>
@@ -263,7 +265,7 @@ export function Home({
                   <div key={t}>{t}</div>
                 ))}
                 <button className="primary" onClick={dive}>
-                  {store?.read("progress:90")
+                  {store?.read("progress:97")
                     ? "Resume descent"
                     : "Begin descent"}
                 </button>

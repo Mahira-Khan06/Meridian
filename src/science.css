@@ -1,188 +1,34 @@
-dialog:has(.oceanLab, .expedition, .showcase, .research, .topics) {
+dialog:has(.showcase, .research, .topics) {
   width: min(970px, 96vw);
 }
-.oceanLab {
-  max-width: 920px;
-  margin: auto;
-  color: #ecf6f8;
-}
-.oceanLab h2,
-.expedition h2 {
-  font: normal clamp(28px, 4vw, 44px)/1.1 Georgia;
-  margin: 12px 0 22px;
-}
-.oceanLab p,
-.expedition p,
 .topics p,
 .showcase p {
   line-height: 1.65;
 }
-.stations {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.stations button,
-.labtabs button,
 .topicNav button,
 .topics button,
-.related button,
-.expedition button {
+.related button {
   font: 500 14px system-ui;
   padding: 9px 12px;
   white-space: normal;
   border-radius: 9px;
 }
-.stations button {
-  min-height: 52px;
-  background: #123b4e;
-}
-.stations button.active,
-.encounters [aria-pressed="true"],
-.labtabs button.active,
 .topics button.active {
   background: #a2ebdd;
   color: #052633;
 }
-.labtabs,
 .topicNav,
 .related {
   border-block: 1px solid #82c5d134;
   padding: 10px 0;
   margin: 14px 0;
 }
-.labtabs button,
 .topicNav button,
 .topics button {
   background: none;
   border: 0;
   color: #cce2ea;
 }
-.oceanLab select {
-  max-width: 100%;
-  width: auto;
-}
-.pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-.pair img,
-.reefScene img {
-  display: block;
-  width: 100%;
-  border-radius: 10px;
-  object-fit: cover;
-}
-.pair img {
-  height: clamp(110px, 18vw, 220px);
-  margin: 12px 0;
-}
-.pair select {
-  width: 100%;
-}
-.pair p {
-  font-size: 15px;
-}
-.reefScene {
-  position: relative;
-  overflow: hidden;
-  margin: 12px 0;
-}
-.reefScene img {
-  height: clamp(185px, 33vw, 340px);
-  transition: filter 0.5s;
-}
-.reefScene span {
-  position: absolute;
-  bottom: 12px;
-  left: 16px;
-  padding: 6px 10px;
-  background: #041326bb;
-  border-radius: 5px;
-}
-.reefScene i {
-  position: absolute;
-  height: 9px;
-  width: 9px;
-  border-radius: 50%;
-  background: #daffff;
-  box-shadow:
-    0 0 8px 5px #4bffff,
-    0 0 35px 18px #19b5f6;
-  animation: glimmer 2s alternate infinite;
-}
-@keyframes glimmer {
-  to {
-    transform: scale(0.48) translateY(7px);
-  }
-}
-.oceanLab svg.science {
-  width: 100%;
-  height: auto;
-  max-height: 430px;
-  border-radius: 10px;
-  margin: 16px 0;
-  background: radial-gradient(ellipse at 50% 0, #134565, #021327);
-}
-.science .drift {
-  animation: bob 3s ease-in-out infinite alternate;
-}
-@keyframes bob {
-  to {
-    transform: translateY(-12px) rotate(6deg) scale(0.93, 1.02);
-  }
-}
-.labTeacher svg {
-  float: left;
-  margin-right: 18px;
-}
-.labTeacher {
-  display: flow-root;
-}
-.oceanLab label {
-  display: block;
-  margin: 15px 0;
-}
-.oceanLab [hidden] {
-  display: none !important;
-}
-.oceanLab .readerLayout {
-  display: block;
-}
-.oceanLab .bookBot {
-  display: flex;
-  align-items: center;
-}
-.encounters {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 6px 0 15px;
-}
-.encounters button {
-  flex: 0 0 148px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-}
-.encounters img {
-  width: 100%;
-  height: 80px;
-  object-fit: cover;
-  border-radius: 5px;
-}
-.exp .viewport {
-  aspect-ratio: 2.6;
-}
-.exp .mission {
-  border-left: 2px solid #66e7cb;
-  padding-left: 16px;
-  color: #a1eedc;
-}
-.exp summary,
 .observations summary {
   cursor: pointer;
   padding: 8px 0;
@@ -221,45 +67,11 @@ dialog:has(.oceanLab, .expedition, .showcase, .research, .topics) {
   border-bottom: 1px solid #ffffff28;
 }
 @media (max-width: 650px) {
-  .stations {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .pair {
-    gap: 10px;
-  }
-  .pair p {
-    font-size: 14px;
-  }
-  .pair select {
-    font-size: 14px;
-    padding: 6px;
-  }
-  .exp .viewport {
-    aspect-ratio: 1.48;
-  }
-  .exp .viewport span,
-  .exp .viewport strong {
-    font-size: 12px;
-  }
-  .oceanLab .row,
   .topicNav {
     gap: 5px;
   }
-  .oceanLab .row button,
   .topicNav button {
     font-size: 13px;
     padding: 8px;
-  }
-  .labTeacher svg {
-    width: 95px;
-  }
-  .oceanLab svg.science {
-    max-height: 330px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .science .drift,
-  .reefScene i {
-    animation: none;
   }
 }

@@ -184,12 +184,12 @@ export function Further({ s, initial = "" }: { s: Subject; initial?: string }) {
       .then((items: RecordItem[]) => {
         if (live) {
           L(items);
-          if (kind === "models" && items.length) C(items[0].id);
+          if (kind !== "taxonomy" && items.length) C(items[0].id);
           M(
             items.length
               ? ""
               : kind === "video"
-                ? "Use YouTube search or configure a YouTube API key."
+                ? "No matching video available."
                 : "No exact result available.",
           );
         }
@@ -232,7 +232,7 @@ export function Further({ s, initial = "" }: { s: Subject; initial?: string }) {
               (kind === "models"
                 ? "Sketchfab community models vary in scientific accuracy."
                 : kind === "video"
-                  ? "YouTube · external lessons"
+                  ? "YouTube · selected lessons"
                   : "World Register of Marine Species")}
           </p>
           {choice && kind !== "taxonomy" && (

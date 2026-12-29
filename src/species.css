@@ -1,0 +1,200 @@
+dialog:has(.species) {
+  width: min(930px, 96vw);
+}
+.species {
+  max-width: 850px;
+  margin: 0 auto;
+  text-align: left;
+  scroll-margin: 80px;
+  color: #e9f5f6;
+}
+.species h2 {
+  font: normal clamp(28px, 4vw, 42px)/1.12 Georgia;
+  margin: 10px 0 20px;
+  letter-spacing: -0.025em;
+}
+.species nav,
+.speciesIndex,
+.readerEnds,
+.monograph footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.species nav button,
+.readerEnds button {
+  font: 500 14px system-ui;
+  border-radius: 9px;
+  white-space: normal;
+  padding: 11px 15px;
+}
+.species nav button[aria-pressed="true"] {
+  background: #a1eee0;
+  color: #082431;
+}
+.species p {
+  font: 400 16px/1.72 system-ui;
+  color: #ccdee3;
+  margin: 0.55rem 0 1rem;
+}
+.species .zoneLine {
+  margin: 16px 0;
+  font-size: 14px;
+}
+.speciesIndex {
+  gap: 4px 18px;
+  border-bottom: 1px solid #79afba4d;
+}
+.speciesIndex button {
+  font: 500 14px system-ui;
+  color: #b4cdd4;
+  white-space: normal;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  border-bottom: 2px solid transparent;
+}
+.speciesIndex button[aria-pressed="true"] {
+  border-color: #91e6d6;
+  color: #97ecde;
+}
+.monograph {
+  display: flow-root;
+  padding-top: 22px;
+}
+.monograph h2 {
+  font-size: clamp(26px, 3vw, 35px);
+  margin: 0 0 4px;
+}
+.monograph em,
+.monograph a,
+.species strong {
+  color: #96e6da;
+}
+.monograph header {
+  margin-bottom: 18px;
+}
+.monograph figure {
+  float: right;
+  width: 46%;
+  margin: 0 0 18px 28px;
+}
+.monograph img {
+  width: 100%;
+  max-height: 360px;
+  display: block;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #041620;
+}
+.monograph figcaption,
+.monograph footer {
+  font: 12px system-ui;
+  margin: 8px 0;
+  gap: 20px;
+}
+.monograph .lead {
+  font: 20px/1.5 Georgia;
+  color: #f4f7f2;
+}
+.monograph h3 {
+  font: 600 16px system-ui;
+  color: #a1e1dc;
+  margin: 21px 0 0;
+}
+.monograph footer {
+  clear: both;
+  padding-top: 14px;
+}
+.species details {
+  clear: both;
+  margin: 16px 0;
+  border-top: 1px solid #8ac0d43d;
+  padding: 14px 0;
+}
+.species summary {
+  cursor: pointer;
+  color: #c0eee5;
+  margin-bottom: 10px;
+}
+.readerEnds {
+  justify-content: space-between;
+}
+.readerEnds .primary {
+  margin-left: auto;
+}
+@media (max-width: 650px) {
+  .monograph figure {
+    float: none;
+    width: 100%;
+    margin: 0 auto 16px;
+  }
+  .monograph img {
+    max-height: 250px;
+  }
+  .species nav button {
+    flex: 1 1 40%;
+    padding: 8px;
+  }
+  .speciesIndex {
+    gap: 2px 12px;
+  }
+  .readerEnds button {
+    width: 100%;
+  }
+}
+.species nav,
+.monograph header,
+.monograph footer,
+.monograph section {
+  position: static;
+  transform: none;
+  max-width: none;
+  white-space: normal;
+  background: none;
+  backdrop-filter: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+.monograph header,
+.monograph section {
+  display: block;
+}
+.monograph footer {
+  padding-top: 16px;
+  justify-content: flex-start;
+}
+.species p {
+  max-width: none;
+}
+.species nav {
+  justify-content: flex-start;
+}
+.species nav button[aria-pressed="false"] {
+  background: #123748;
+  color: #dfeef1;
+}
+.speciesIndex button {
+  border-radius: 0;
+}
+@media (max-width: 860px) {
+  .home .worldtabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+  .worldtabs button {
+    font-size: 14px;
+    white-space: normal;
+  }
+  .ocean nav button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .ocean nav {
+    max-width: 96vw;
+    white-space: nowrap;
+  }
+}

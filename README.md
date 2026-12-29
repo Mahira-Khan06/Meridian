@@ -1,6 +1,6 @@
 # Meridian
 
-Ocean-first visual learning app.  The first complete learning path follows a green sea turtle, from the nesting beach to the feeding ground. All source and illustrations needed to run it locally are included.
+A marine study reader with photographic profiles, interactive anatomy, research papers and a private notebook.
 
 ## Start in Windows
 
@@ -27,17 +27,17 @@ Search for **Glaucus atlanticus** on the home page. Select the Wikipedia result 
 
 Meridian retrieves articles by page ID and builds chapter menus from section headings. The server caches up to 100 responses for 30 minutes in memory. The browser keeps opened guides in memory for the current session. Saved accounts retain the page ID, label, short description and thumbnail URL for visited guides, alongside bookmarks, notes and reading progress. Full online articles, model assets and videos are not copied into the study database. New online guides require network access.
 
-Open **Explore further** at the end of a guide. WoRMS checks exact names, so scientific names work best. Community models come from Sketchfab and may be stylised or unavailable for embedding. Video lessons link to YouTube search by default. Set YOUTUBE_API_KEY on the server to enable in-app video search and embeds. Wikimedia footage runs independently when available. External searches send the search term to the selected service. Embedded media contacts the third-party host. Source coverage, rate limits and network restrictions can affect availability.
+Open **Explore further** at the end of a guide. WoRMS checks exact names, so scientific names work best. Community models come from Sketchfab and may be stylised or unavailable for embedding. Video lessons embed selected YouTube videos. An optional server-side YOUTUBE_API_KEY supplements the selection with live results. Wikimedia footage runs independently when available. External searches send the search term to the selected service. Embedded media contacts the third-party host. Source coverage, rate limits and network restrictions can affect availability.
 
 ## Explore Meridian
 
 Choose a category or search the home page. Sign in to study and save your work. Four interactive models cover the green sea turtle, giant manta ray, jellyfish and common octopus.
 
-Ocean Lab includes comparative anatomy, moon jelly life stages, a kelp forest food web, reef stress, bioluminescence and turtle migration. Use the station tabs for footage, papers, spoken guidance and notes. The simulations illustrate mechanisms. They do not forecast real populations or reef health.
+Endangered Species contains four collections of three profiles each. Endangered uses US Endangered Species Act listings. Rare describes encounter frequency or limited observation. Depth of Ocean focuses on evidence gaps.
 
-Migration replays eight selected tracks from Himpson et al., PLOS ONE [supporting dataset](https://doi.org/10.1371/journal.pone.0351541.s001), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Positions were subsampled and rounded. Land outlines derive from Natural Earth.
+Explore the deep follows ten organisms across five zones. Depths are illustrative points in a range. The reader saves the last species and keeps previous expedition notes. Images are requested from Wikimedia on demand and cached in memory for one day. Open the image credit for authorship and licensing.
 
-In Expedition, select a zone and resident, change depth and lighting, log encounters and open a guide. Return with Resume expedition. The encounter list illustrates habitats. Use Observations to request actual OBIS occurrence records.
+Further reading loads a matching Wikipedia article inside the reader. The Research notebook provides separate access to open-access papers.
 
 The 3D filter offers four schematic Three.js cutaways with three processes per animal and adjustable speed. It also searches Sketchfab for community models. These can be static or stylised and do not receive automatic organ layers.
 
@@ -46,14 +46,14 @@ The 3D filter offers four schematic Three.js cutaways with three processes per a
 Stop the previous server with Ctrl+C before starting Meridian. Extract this release separately. To retain existing local accounts and notes, first back up the old data folder with the server stopped, then copy the entire data folder into the new project root before starting it. The two versions use the same local database layout. Never run both against one folder. Retain the old directory until you confirm your notes are present.
 
 ## Try the first lesson
-
+Choose Common octopus.
 Choose Green sea turtle.
 
 - Open 3D. Scroll or pinch closer, or choose Explore inside. Pause the motion, select an organ to change the viewing angle, then drag to rotate. The turtle, octopus, manta and jellyfish show selected processes in simplified schematic form. Organ locations and movements are simplified.
 - Read a chapter and browse the accompanying photographs. Choose Watch footage when available. Media comes from Wikipedia and Wikimedia Commons on demand. Credits and licences are linked beneath each item.
 - Highlight a passage with your cursor and press the highlighter. Open the notebook icon to write notes and inspect previous versions. A chapter is marked read when you move forward. The last chapter has a completion button. The selected chapter is remembered, not the exact pixel on the page.
 - Open Field guide and choose a section from In-depth reading. Wikipedia text loads on demand for the current topic. The browser sends the article title to Wikipedia. Retrieved text stays in memory until reload. A request limit or connection issue may temporarily prevent loading. Retry later or read the bundled chapters.
-- The floating guide finds and narrates matching passages locally. With an OpenAI server key it answers questions using the open subject. Voice output and optional dictation depend on browser speech support. Dictation may send audio to a browser vendor. Do not dictate confidential information.
+- The guide searches Meridian profiles and Wikipedia across topics. Search terms are sent to Wikipedia. Without OpenAI, results are ranked source passages. With OPENAI_API_KEY the server can explain the material and answer wider marine questions. Browser speech features depend on device support.
 - Account settings include export, draft comparison and sign out. Export is a readable JSON snapshot of the current study records. It does not include credentials or a full database backup.
 
 - Browse the 18 marine subjects or return to saved discoveries from the homepage.
@@ -79,7 +79,7 @@ Copy .env.example to .env only if you need custom settings. Keep all private key
 | GOOGLE_APPLICATION_CREDENTIALS | Absolute path to a private Firebase Admin service-account JSON outside the repo or use application default credentials. |
 | YOUTUBE_API_KEY | Optional YouTube Data API v3 search. Keep server-side and limit quota before hosting. |
 | MERIDIAN_AGENT | Identify your deployment with a contact address for external API requests. |
-| OPENAI_API_KEY and OPENAI_MODEL | Optional server-side Responses API. The request can include the visible research passage, lab topic or public guide and your question. Real requests can incur charges. No private study notes are passed. Configure provider budget limits before inviting users. |
+| OPENAI_API_KEY and OPENAI_MODEL | Optional server-side Responses API. The request can include the visible research passage, retrieved sources or public guide and your question. Real requests can incur charges. No private study notes are passed. Configure provider budget limits before inviting users. |
 | MEDIA_BASE | Optional HTTPS public CDN path without trailing slash. Upload the contents of public/art under this path to R2 or another object store. The login image is bundled. No upload credentials are needed by browsers. |
 
 For Firebase enable email/password and Google providers and authorize the host in Firebase Authentication. Verify email before login. Use a fresh database when changing identity providers. The server does not link accounts by email automatically. Both modes issue a 30-day application cookie. Provider revocation does not immediately revoke an existing application session. Invalidate the corresponding sessions in the database when needed.
@@ -91,8 +91,8 @@ For cross-device access run the same app server at an HTTPS origin accessible to
 | Path | Responsibility |
 | --- | --- |
 | src/Home.tsx | Public home page, filters and categories |
-| src/Dive.tsx | Ocean expedition and observation log |
-| src/Lab.tsx and src/tracks.ts | Ocean Lab and recorded turtle positions |
+| src/Species.tsx and src/profiles.ts | Depth study and conservation collections |
+| server/teacher.ts | Marine question matching and source ranking |
 | src/Anatomy.tsx | Animated internal processes |
 | src/Research.tsx and server/research.ts | Europe PMC search and notebook |
 | src/Explore.tsx and server/ocean.ts | Model viewer, field records and online sources |
@@ -112,7 +112,7 @@ For cross-device access run the same app server at an HTTPS origin accessible to
 
 ## Scope
 
-Featured illustrations and introductory lessons are bundled alongside the track data. The illustrations are AI-generated and approximate. Further reading, papers, field observations, video and community models load on demand. Results depend on upstream availability. The default tutor uses browser speech and passage matching.
+Featured illustrations and introductory lessons are bundled. The older field guide illustrations are AI-generated and approximate. Further reading, papers, field observations, video and community models load on demand. Results depend on upstream availability. 
 
 Before a public deployment, review abuse prevention, accessible alternatives, feedback and moderation, licensing, content accuracy, account deletion, monitoring and recovery requirements. Use a shared rate limiter before scaling to multiple server instances.
 

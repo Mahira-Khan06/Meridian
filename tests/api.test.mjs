@@ -117,3 +117,42 @@ test("Marine catalogue excludes entertainment and unrelated entries", async () =
     false,
   );
 });
+test("Guide answers questions beyond the current species and separates feeding from breathing", async () => {
+  const { evidence } = await import("../server/teacher.ts");
+  for (const [question, answer] of [
+    ["How do whale sharks breathe?", /gills/i],
+    ["What do whale sharks eat?", /plankton/i],
+    ["Why are vaquitas endangered?", /gillnet/i],
+    ["How do tripod fish move?", /pelvic/i],
+  ]) {
+    const result = await evidence(question, "Green sea turtle");
+    assert.match(result[0].text, answer);
+  }
+});
+test("In-app video choices require no credentials", async () => {
+  const { videos } = await import("../server/ocean.ts");
+  for (const topic of [
+    "Common octopus",
+    "Whale shark",
+    "Unknown marine subject",
+  ]) {
+    const records = videos(topic);
+    assert.ok(records.length);
+    assert.ok(records.every((x) => /^[a-zA-Z0-9_-]{11}$/.test(x.id)));
+  }
+});
+test("Depth and collection readers have linked media and all study fields", async () => {
+  const { profiles, media, depths, categories } =
+    await import("../src/profiles.ts");
+  assert.equal(depths.length, 10);
+  assert.deepEqual(
+    depths,
+    depths.slice().sort((a, b) => a - b),
+  );
+  assert.equal(profiles.length, depths.length + categories.length * 3);
+  assert.equal(media.length, profiles.length);
+  for (const [i, p] of profiles.entries()) {
+    assert.ok(p.length >= (i < 10 ? 8 : 9));
+    assert.match(media[i][1], /^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+  }
+});

@@ -113,7 +113,7 @@ export function Guide({ s, store, open }: Props) {
           ["papers", "Research"],
           ["records", "Observations"],
           ["tutor", "Teacher"],
-          ["dive", "Expedition"],
+          ["dive", "Depth study"],
         ].map(([a, b]) => (
           <button key={a} onClick={() => open(a)}>
             {b}
@@ -289,6 +289,7 @@ export function Tutor({ s, config, open }: Props) {
     [answer, A] = useState(""),
     [voice, V] = useState(true),
     [busy, B] = useState(false);
+  const [sources, links] = useState<{ title: string; url: string }[]>([]);
   const rec = useRef<any>(null);
   useEffect(
     () => () => {
@@ -312,57 +313,13 @@ export function Tutor({ s, config, open }: Props) {
     B(true);
     Q(t);
     let result = "";
-    if (config.ai)
-      try {
-        result = (await api("ask", { id: s.id, question: t })).answer;
-      } catch {}
-    if (!result) {
-      const words =
-        t
-          .toLowerCase()
-          .replace(/breath\w*/g, "lungs")
-          .replace(/migrat\w*/g, "migration")
-          .replace(/eat\w*/g, "food")
-          .match(/[a-z]{4,}/g)
-          ?.filter(
-            (x) =>
-              ![
-                "what",
-                "that",
-                "does",
-                "where",
-                "when",
-                "tell",
-                "this",
-                "about",
-                "with",
-                "they",
-                "have",
-                "their",
-                "turtle",
-                "explain",
-              ].includes(x),
-          ) || [];
-      const ranked = s.chapters
-        .flatMap(([name, ...body]) =>
-          body.map((p) => ({
-            p,
-            name,
-            score: words.reduce(
-              (a, w) =>
-                a +
-                Number((name + " " + p).toLowerCase().includes(w.slice(0, 6))),
-              0,
-            ),
-          })),
-        )
-        .sort((a, b) => b.score - a.score);
-      const best = ranked[0];
-      result =
-        (config.ai ? "Local guide · " : "") +
-        (best?.score
-          ? best.name + ". " + best.p
-          : "I could not match that to this guide. Try a chapter title or open the research sources.");
+    links([]);
+    try {
+      const reply = await api("ask", { id: s.id, question: t });
+      result = reply.answer;
+      links(reply.sources || []);
+    } catch {
+      result = "The guide could not connect. Please try again.";
     }
     A(result);
     B(false);
@@ -371,12 +328,12 @@ export function Tutor({ s, config, open }: Props) {
   return (
     <div className="tutor">
       <Robot thinking={busy} talk={voiceState.speaking} />
-      <small>{config.ai ? "AI companion" : "Local chapter finder"}</small>
+      <small>{config.ai ? "AI companion" : "Marine reference guide"}</small>
       <h2>Ask the guide</h2>
       <p>
         {config.ai
-          ? "Your question and the public guide go to OpenAI. Check the sources below."
-          : "I can find and read passages from this guide. Free-form AI requires a server key."}
+          ? "Ask about any marine topic. Search terms go to Wikipedia. OpenAI receives your question and public reading material."
+          : "Search marine profiles and Wikipedia passages by species or subject. Try “How do whale sharks breathe?”"}
       </p>
       <div className="row">
         {s.chapters.slice(0, 3).map(([name]) => (
@@ -385,7 +342,23 @@ export function Tutor({ s, config, open }: Props) {
           </button>
         ))}
       </div>
-      <p aria-live="polite">{busy ? "Reading…" : answer}</p>
+      <p style={{ whiteSpace: "pre-line" }} aria-live="polite">
+        {busy ? "Reading…" : answer}
+      </p>
+      {sources.map(
+        (a, j) =>
+          a.url && (
+            <a
+              className="source"
+              key={j}
+              target="_blank"
+              rel="noreferrer"
+              href={a.url}
+            >
+              {a.title} ↗
+            </a>
+          ),
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -397,7 +370,7 @@ export function Tutor({ s, config, open }: Props) {
           maxLength={600}
           value={q}
           onChange={(e) => Q(e.target.value)}
-          placeholder={"Ask about " + s.name}
+          placeholder="Ask a marine science question"
         />
         <div className="row">
           <button disabled={busy} className="primary">
@@ -455,7 +428,7 @@ export function Library({
   );
   return (
     <>
-      <small>Expedition library</small>
+      <small>Study library</small>
       <h2>Explore subjects</h2>
       <input
         placeholder="Search names and habitats"

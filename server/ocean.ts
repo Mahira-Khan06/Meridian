@@ -1,3 +1,5 @@
+import { media } from "../src/profiles.ts";
+
 import { research } from "./research.ts";
 import type { Express } from "express";
 import { rateLimit } from "express-rate-limit";
@@ -126,6 +128,35 @@ export function ocean(app: Express) {
       if (!q) return void res.status(400).json({ error: "Enter a name" });
       const term = encodeURIComponent(q);
       try {
+        if (kind === "photo") {
+          const index = Number(q);
+          if (!Number.isInteger(index) || !media[index])
+            return void res.sendStatus(404);
+          let hit = photos.get(index);
+          if (!hit || hit.expires < Date.now()) {
+            const img = await fetch(media[index][1], {
+              signal: AbortSignal.timeout(13000),
+              headers: {
+                "User-Agent":
+                  process.env.MERIDIAN_AGENT ||
+                  "Meridian/1.0 (marine study photos)",
+              },
+            });
+            const mime = img.headers.get("content-type") || "";
+            if (!img.ok || !/^image\/(png|jpeg|webp)$/.test(mime))
+              throw Error();
+            hit = {
+              data: Buffer.from(await img.arrayBuffer()),
+              mime,
+              expires: Date.now() + 86400000,
+            };
+            photos.set(index, hit);
+          }
+          return void res
+            .set("Cache-Control", "public, max-age=86400")
+            .type(hit.mime)
+            .send(hit.data);
+        }
         if (kind === "papers" || kind === "paper")
           return void res.json(await research(kind, q));
         if (kind === "search") return void res.json(await marineSearch(q));
@@ -162,7 +193,12 @@ export function ocean(app: Express) {
               "&prop=extracts&explaintext=1&redirects=1",
           );
           const article = d.query?.pages?.[0];
-          if (!article?.extract || article.ns !== 0 || !marinePage(article))
+          if (
+            !article?.extract ||
+            article.ns !== 0 ||
+            (!marinePage(article) &&
+              !media.some(([slug]) => decodeURIComponent(slug) === q))
+          )
             throw Error();
           return void res.json({ chapters: splitText(article.extract) });
         }
@@ -214,7 +250,8 @@ export function ocean(app: Express) {
           );
         }
         if (kind === "video") {
-          if (!process.env.YOUTUBE_API_KEY) return void res.json([]);
+          const picks = videos(q);
+          if (!process.env.YOUTUBE_API_KEY) return void res.json(picks);
           const d = await get(
             "https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&safeSearch=strict&videoEmbeddable=true&maxResults=4&q=" +
               term +
@@ -222,17 +259,25 @@ export function ocean(app: Express) {
               encodeURIComponent(process.env.YOUTUBE_API_KEY),
           );
           return void res.json(
-            d.items
-              .filter((v: any) => /^[\w-]{11}$/.test(v.id.videoId))
-              .map((v: any) => ({
-                id: v.id.videoId,
-                name: v.snippet.title,
-                by: v.snippet.channelTitle,
-              })),
+            [
+              ...d.items
+                .filter((v: any) => /^[\w-]{11}$/.test(v.id.videoId))
+                .map((v: any) => ({
+                  id: v.id.videoId,
+                  name: v.snippet.title,
+                  by: v.snippet.channelTitle,
+                })),
+              ...picks,
+            ].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i),
           );
         }
         res.sendStatus(404);
       } catch {
+        if (kind === "models" && Object.hasOwn(backupModels, q.toLowerCase())) {
+          const [id, by] = backupModels[q.toLowerCase()];
+          return void res.json([{ id, by, name: q }]);
+        }
+        if (kind === "video") return void res.json(videos(q));
         res
           .status(503)
           .json({ error: "Online source unavailable. Please retry shortly." });
@@ -240,3 +285,50 @@ export function ocean(app: Express) {
     },
   );
 }
+
+const lessons = [
+  [/shark|ray\b/i, "4HGNqFdaD34", "Sharks 101", "National Geographic"],
+  [/jelly/i, "9z8ujpPgUjI", "Jellyfish 101", "Nat Geo Wild"],
+  [/octop/i, "oSyEZAm8nb8", "Octopuses 101", "Nat Geo Wild"],
+  [/turtle/i, "5Rmv3nliwCs", "Sea Turtles 101", "National Geographic"],
+  [/seahorse/i, "b_nEA3dtOZs", "Seahorse birth", "National Geographic"],
+  [
+    /mammal|whale|dolphin|porpoise|seal/i,
+    "eGOSjPsTtMc",
+    "How NOAA tracks marine mammals",
+    "NOAA",
+  ],
+  [
+    /coral|reef|clownfish/i,
+    "ZiULxLLP32s",
+    "Coral Reefs 101",
+    "National Geographic",
+  ],
+  [/kelp/i, "_Ufi4IUjljk", "Kelp forest cam", "Monterey Bay Aquarium"],
+  [/current/i, "p4pWafuvdrY", "How do ocean currents work?", "TED-Ed"],
+  [
+    /deep|snailfish|seadevil|squid|lanternfish|abyss|trench|cucumber/i,
+    "ryRcPeOM1sY",
+    "Into the Deep · deep-sea animals",
+    "Monterey Bay Aquarium",
+  ],
+  [/./, "MfWyzrkFkg8", "Oceans 101", "National Geographic"],
+] as const;
+export function videos(q: string) {
+  return lessons
+    .filter(([re]) => re.test(q))
+    .map(([, id, name, by]) => ({ id, name, by }));
+}
+const backupModels: Record<string, string[]> = {
+  "whale shark": ["6e84eb7b4a474271a96ec721c219e570", "DigitalLife3D"],
+  seahorse: ["949783ab76614ca28a4643f79b3e20ee", "RISD Nature Lab"],
+  "bottlenose dolphin": ["4f5ac424036145a08166701e1a62288c", "Exmoor beast"],
+  "humpback whale": ["cd028d0a74cf43efa4c9818f17681979", "Etherion Designs"],
+  ammonites: ["138df801ed664e3c819d064c296b0a8f", "Alan R.T. Spencer"],
+  "sea cucumber": ["8f2316229cb249849b516c5c9238a2c2", "Sparsh Batra"],
+  "vampire squid": ["4a19c53d3f8b43af884299caab48fe9d", "Razan Negm"],
+};
+const photos = new Map<
+  number,
+  { data: Buffer; mime: string; expires: number }
+>();
